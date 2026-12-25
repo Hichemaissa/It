@@ -87,7 +87,7 @@ function catFilter(){
 }
 $('catSearch').oninput=catFilter;
 async function categories(){
- const {data,error}=await db.from('categories').select('id,name,parent_id,products(count)').order('name');
+ const {data,error}=await db.from('categories').select('id,name,parent_id,sort_order,products(count)').order('sort_order').order('name');
  if(error){$('catNote').textContent='Chargement impossible. Actualisez les données.';return}
  catRows=data;
  const previous=$('category').value;
@@ -100,7 +100,7 @@ async function categories(){
  info.append(node('strong',c.name),node('small',(total??'—')+' produit(s)'+(children?' · '+children+' sous-catégorie(s)':'')));
  const remove=button('Supprimer',()=>{if(!catBusy&&confirm('Supprimer la catégorie vide « '+c.name+' » ?'))catWrite(c,null)});
  remove.disabled=total!==0||children>0;
- actions.append(button('Modifier',()=>{if(!catBusy)catEdit(c)}),remove);d.append(info,actions);return d
+ actions.append(button('Position',async()=>{if(catBusy)return;const v=prompt('Position (0 = première)',String(c.sort_order));if(v===null||!/^\d+$/.test(v)||Number(v)>2147483647)return;catBusy=true;try{const {data,error}=await db.from('categories').update({sort_order:Number(v)}).eq('id',c.id).select('id').maybeSingle();if(error||!data){$('catNote').textContent=error?.message||'Modification non confirmée';return}await categories()}finally{catBusy=false}}),button('Modifier',()=>{if(!catBusy)catEdit(c)}),remove);d.append(info,actions);return d
  }));catFilter()
 }
 async function catWrite(c,name){
