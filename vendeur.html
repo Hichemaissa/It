@@ -1,18 +1,117 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vendeur · IT Market DZ</title><link rel="stylesheet" href="style.css"><style>[hidden]{display:none!important}.entry{overflow-wrap:anywhere}#status{color:#943704}button:disabled{opacity:.6}nav{margin:18px 0}nav button[aria-pressed=true]{background:#ff8b2a;color:#18243a}a{color:#863800}</style><header><strong>IT Market DZ</strong><a href="./">Catalogue</a></header><main><p id="status" role="status"></p><h1>Espace vendeur</h1><form id="login" method="post" onsubmit="login(event)"><h2>Connexion</h2><input name="email" type="email" required placeholder="E-mail"><input name="password" type="password" required placeholder="Mot de passe"><button>Connexion</button></form><div id="member" hidden><div class="entry"><strong id="identity"></strong> <a id="shop">Voir ma boutique</a> <button id="copy">Copier le lien public</button></div><button onclick="logout()">Déconnexion</button><form onsubmit="publish(event)"><h2>Publier une annonce</h2><input name="name" required placeholder="Nom du produit"><select id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><textarea name="description" placeholder="Description et contact"></textarea><input name="image_url" type="url" placeholder="Lien de la photo (https://…)"><button>Publier</button></form><h2>Mes annonces</h2><div id="mine" class="grid"></div></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-');const $=id=>document.getElementById(id);function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}function report(e){$('status').textContent=e?.message||''}async function login(e){e.preventDefault();if(!db){report({message:'Connexion au service indisponible. Réessayez.'});return}const f=new FormData(e.target);const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});e.target.reset();report(error?{message:'Connexion refusée. Vérifiez votre adresse et votre mot de passe.'}:null);if(!error)await load()}async function logout(){await db.auth.signOut({scope:'local'});location.reload()}function card(p){const d=node('article','');d.className='card';if(p.image_url&&/^https?:\/\//i.test(p.image_url)){const i=document.createElement('img');i.src=p.image_url;d.append(i)}d.append(node('h3',p.name),node('p',p.description||''),node('p',p.price+' DA'),node('p','Stock : '+p.stock));return d}function button(t,fn){const b=node('button',t);b.onclick=fn;return b}async function remove(p){if(confirm('Supprimer ?')){const {error}=await db.from('products').delete().eq('id',p.id);report(error);await load()}}async function categories(){const {data,error}=await db.from('categories').select('*');report(error);$('category').replaceChildren(...(data||[]).map(c=>new Option(c.name,c.id)))}async function publish(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma boutique • IT Market DZ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#14253e;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:#10243e;color:white;padding:18px max(5%,calc(50% - 540px))}header b{color:#ffad59}header a{color:white}main{width:min(1080px,92%);margin:auto}section,form,article,.tile{background:white;padding:20px;border:1px solid #dfe5ef;border-radius:16px}h1,h2,h3,p{margin:0 0 8px;overflow-wrap:anywhere}h1{font-size:clamp(24px,4vw,34px)}a{color:#185286}button,input,select,textarea{font:inherit;padding:11px 14px;border:1px solid #cfd9e4;border-radius:10px;background:white;color:inherit;max-width:100%}button{font-weight:600;cursor:pointer}button:hover{box-shadow:0 0 0 2px #6499cc}button:disabled{opacity:.55}.primary{background:#ff993e;border-color:transparent;color:#13223b}.danger,#err{color:#a12b24}input,select,textarea{width:100%;display:block;margin-top:5px}label{display:block;margin-bottom:14px;font-weight:600}#login{max-width:430px;margin:7vh auto;padding:30px}#stats,#mine,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.pair{grid-template-columns:1fr 1fr;margin:0}.tile{color:#506178}.tile strong{display:block;font-size:28px;color:#122844}#status{padding:12px 0;color:#8f3a06}#search{width:270px}article{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}article .row{margin-top:auto}img{width:100%;height:165px;object-fit:contain;border-radius:10px;background:#f5f7fb}small{color:#455e79}dialog{border:none;padding:0;border-radius:16px;width:min(520px,96%);max-height:94dvh}dialog::backdrop{background:#0b1a31aa}#preview{height:100px}#identity{overflow-wrap:anywhere}#stats .tile:first-child{background:#173956;color:#ebf5ff}#stats .tile:first-child strong{color:white}@media(max-width:740px){#mine{grid-template-columns:1fr}#stats{gap:6px}.tile{font-size:12px;padding:10px}.tile strong{font-size:22px}#search{width:100%}form{padding:14px}input,textarea,select{font-size:16px}}
+</style>
+<header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
+<main><p id="status" role="status"></p>
+<form id="login" hidden method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Se connecter</button></form>
+<div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
+<div id="stats"></div><section class="row"><h2>Mes produits</h2><input type="search" id="search" placeholder="Rechercher un produit" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter un produit</button></section><div id="mine"></div></div></main>
+<dialog id="modal"><form id="editor"><h2 id="title"></h2>
+<label>Nom du produit<input name="name" required maxlength="150"></label><label>Catégorie<select name="category_id" id="category"></select></label>
+<div class="pair"><label>Prix (DA)<input type="number" name="price" required min="0" step=".01"></label><label>Stock<input name="stock" type="number" min="0" required value="1"></label></div>
+<label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
+<label>Photo du produit<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+<label>Ou lien de la photo<input type="url" id="url" placeholder="https://…"></label>
+<img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
+<label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
+<p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-');const $=id=>document.getElementById(id);function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}function report(e){$('status').textContent=e?.message||''}
+
+const validPhoto=s=>/^(https?:\/\/|data:image\/(jpeg|webp|png);base64,)/i.test(s);
+const watcher=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){
+ const i=entry.target;watcher.unobserve(i);
+ db.from('products').select('image_url').eq('id',i.dataset.id).maybeSingle().then(({data})=>{
+ if(validPhoto(data?.image_url))i.src=data.image_url;else i.remove()
+ })
+}},{rootMargin:'240px'});
+function thumbnail(d,p){const i=document.createElement('img');i.alt=p.name;i.dataset.id=p.id;i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();d.append(i);watcher.observe(i)}
+
+let owner,items=[],current,picture='',busy=false;
+const editor=$('editor'),modal=$('modal'),msg=t=>$('status').textContent=t;
+async function result(q){const r=await q;if(r.error)throw r.error;return r.data}
+function act(t,fn){const b=node('button',t);b.onclick=fn;return b}
+function draw(){
+ watcher.disconnect();
+ const s=$('stats');s.replaceChildren();
+ for(const [label,count] of [['Produits',items.length],['En ligne',items.filter(x=>x.published).length],['En rupture',items.filter(x=>!x.stock).length]]){
+ const tile=node('div',label);tile.className='tile';tile.append(node('strong',count));s.append(tile)}
+ const grid=$('mine');grid.replaceChildren();
+ for(const p of items){
+ if(!p.name.toLowerCase().includes($('search').value.trim().toLowerCase())||![true,p.published,!p.published,!p.stock][$('filter').selectedIndex])continue;
+ const d=node('article','');thumbnail(d,p);
+ const row=node('div','');row.className='row';
+ const del=act('Supprimer',async()=>{
+ if(!confirm('Supprimer définitivement « '+p.name+' » ?'))return;
+ del.disabled=true;
+ try{await result(db.from('products').delete().eq('id',p.id).eq('owner_id',owner).select('id').single());items=items.filter(x=>x.id!==p.id);draw();msg('Produit supprimé.')}
+ catch{msg('Suppression non confirmée. Actualisez la page.');del.disabled=false}
+ });del.className='danger';
+ row.append(act('Modifier',()=>edit(p)),del);
+ d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
+ }
+ if(!grid.children.length)grid.append(node('p',items.length?'Aucun résultat.':'Ajoutez votre premier produit.'))
+}
+$('search').oninput=$('filter').onchange=draw;
+function preview(v){picture=v||'';$('preview').hidden=!validPhoto(v);if(validPhoto(v))$('preview').src=v;else $('preview').removeAttribute('src')}
+function edit(p){
+ editor.reset();current=p;$('err').textContent='';$('title').textContent=p?'Modifier le produit':'Nouveau produit';
+ if(p)for(const k of ['name','category_id','price','stock','description','published'])editor.elements.namedItem(k).value=p[k]??'';
+ preview(p?.image_url);$('url').value=picture.startsWith('http')?picture:'';modal.showModal()
+}
+$('add').onclick=()=>edit(null);$('cancel').onclick=()=>modal.close();
+$('clear').onclick=()=>{$('photo').value=$('url').value='';preview('')};
+$('url').oninput=()=>{$('photo').value='';preview($('url').value.trim())};
+$('photo').onchange=async()=>{
+ const file=$('photo').files[0];if(!file)return;
+ $('save').disabled=true;$('err').textContent='';
+ try{
+ if(file.size>12582912||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error();
+ const img=await createImageBitmap(file),c=document.createElement('canvas');
+ const scale=Math.min(1,960/Math.max(img.width,img.height));
+ c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close();
+ let v=c.toDataURL('image/jpeg',.8);if(v.length>350000)v=c.toDataURL('image/jpeg',.53);
+ if(v.length>500000)throw Error();
+ if(file===$('photo').files[0]){$('url').value='';preview(v)}
+ }catch{$('err').textContent='Choisissez une photo JPG, PNG ou WebP plus légère (12 Mo max).';$('photo').value=''}
+ finally{if(!busy)$('save').disabled=false}
+};
+modal.oncancel=e=>{if(busy)e.preventDefault()};
+editor.onsubmit=async e=>{
+ e.preventDefault();if(busy||$('save').disabled)return;
+ const f=Object.fromEntries(new FormData(editor));f.name=f.name.trim();
+ if(!f.name||(picture&&!validPhoto(picture)))return $('err').textContent='Vérifiez le nom et le lien de la photo.';
+ Object.assign(f,{owner_id:owner,image_url:picture||null,price:Number(f.price),stock:Number(f.stock),published:f.published==='true',category_id:f.category_id||null});
+ busy=true;$('save').disabled=$('cancel').disabled=true;
+ try{
+ const q=db.from('products');
+ const saved=await result((current?q.update(f).eq('owner_id',owner).eq('id',current.id):q.insert(f)).select('id').single());
+ const entry={...f,id:saved.id};
+ if(current)items=items.map(x=>x.id===entry.id?entry:x);else items.unshift(entry);
+ modal.close();$('filter').selectedIndex=0;$('search').value='';draw();msg(f.published?'Produit enregistré et publié.':'Brouillon enregistré.')
+ }catch{$('err').textContent='Enregistrement non confirmé. Vérifiez votre connexion et votre liste avant de réessayer.'}
+ finally{busy=false;$('save').disabled=$('cancel').disabled=false}
+};
 async function load(){
- $('member').hidden=true;$('mine').replaceChildren();
  const {data:{user}}=await db.auth.getUser();
  $('login').hidden=!!user;if(!user)return;
- const {data:p,error}=await db.from('profiles').select('active,display_name').eq('id',user.id).maybeSingle();
- if(!p?.active){await db.auth.signOut({scope:'local'});$('login').hidden=false;report({message:error?'Profil indisponible. Réessayez.':'Compte suspendu ou indisponible. Contactez l’administration.'});return}
- $('identity').textContent=p.display_name||user.email;
- $('shop').href='./?vendeur='+user.id;
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('shop').href);$('copy').textContent='Lien copié'}catch{prompt('Lien public',$('shop').href)}};
- $('member').hidden=false;await categories();
- const result=await db.from('products').select('*').eq('owner_id',user.id).order('created_at',{ascending:false});
- if(result.error)return report(result.error);
- if(!result.data.length)$('mine').append(node('p','Aucune annonce pour le moment.'));
- for(const item of result.data){const d=card(item);d.append(button('Supprimer',()=>remove(item)));$('mine').append(d)}
+ owner=user.id;
+ const p=await result(db.from('profiles').select('active,display_name').eq('id',owner).maybeSingle());
+ if(!p?.active){await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
+ $('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
+ const cats=await result(db.from('categories').select('id,name').order('name'));
+ $('category').replaceChildren(new Option('Sans catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
+ items=await result(db.from('products').select('*').eq('owner_id',owner).order('created_at',{ascending:false}));
+ $('member').hidden=false;draw()
 }
-if(db)load().catch(report);else report({message:'Service indisponible.'});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('shop').href);msg('Lien public copié.')}catch{prompt('Lien public',$('shop').href)}};
+$('exit').onclick=async()=>{await db.auth.signOut({scope:'local'});location.reload()};
+$('login').onsubmit=async e=>{
+ e.preventDefault();const form=e.target;
+ try{await result(db.auth.signInWithPassword(Object.fromEntries(new FormData(form))));form.reset();msg('');await load()}
+ catch{form.hidden=false;msg('Connexion impossible. Vérifiez vos identifiants et le réseau.')}
+};
+if(db){db.auth.onAuthStateChange((event,session)=>{if(owner&&owner!==session?.user?.id)location.reload()});load().catch(()=>{$('login').hidden=false;msg('Chargement impossible. Reconnectez-vous.')})}else msg('Service indisponible. Actualisez la page.');
 </script></html>
