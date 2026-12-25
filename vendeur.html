@@ -4,7 +4,7 @@
 </style>
 <header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
-<form id="login" hidden method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Se connecter</button></form>
+<form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button id="enter" disabled class="primary">Se connecter</button></form>
 <div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
 <div id="stats"></div><section class="row"><h2>Mes produits</h2><input type="search" id="search" placeholder="Rechercher un produit" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter un produit</button></section><div id="mine"></div></div></main>
 <dialog id="modal"><form id="editor"><h2 id="title"></h2>
@@ -17,7 +17,7 @@
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-');const $=id=>document.getElementById(id);function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}function report(e){$('status').textContent=e?.message||''}
+const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-',{auth:{persistSession:false,detectSessionInUrl:false,storageKey:'it-market-vendeur'}});const $=id=>document.getElementById(id);function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}function report(e){$('status').textContent=e?.message||''}
 
 const validPhoto=s=>/^(https?:\/\/|data:image\/(jpeg|webp|png);base64,)/i.test(s);
 const watcher=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){
@@ -96,10 +96,10 @@ editor.onsubmit=async e=>{
 };
 async function load(){
  const {data:{user}}=await db.auth.getUser();
- $('login').hidden=!!user;if(!user)return;
+ $('login').hidden=!!user;if(!user)throw Error();
  owner=user.id;
  const p=await result(db.from('profiles').select('active,display_name').eq('id',owner).maybeSingle());
- if(!p?.active){await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
+ if(!p?.active){owner=null;await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
  $('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
  const cats=await result(db.from('categories').select('id,name').order('name'));
  $('category').replaceChildren(new Option('Sans catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
@@ -107,11 +107,30 @@ async function load(){
  $('member').hidden=false;draw()
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('shop').href);msg('Lien public copié.')}catch{prompt('Lien public',$('shop').href)}};
-$('exit').onclick=async()=>{await db.auth.signOut({scope:'local'});location.reload()};
-$('login').onsubmit=async e=>{
- e.preventDefault();const form=e.target;
- try{await result(db.auth.signInWithPassword(Object.fromEntries(new FormData(form))));form.reset();msg('');await load()}
- catch{form.hidden=false;msg('Connexion impossible. Vérifiez vos identifiants et le réseau.')}
+function lock(){
+ $('member').hidden=true;
+ if(modal.open)modal.close();
+ $('login').reset();
+ $('login').hidden=false;
+}
+window.addEventListener('pagehide',lock);
+window.addEventListener('pageshow',e=>{if(e.persisted){lock();location.reload()}});
+$('exit').onclick=async()=>{
+ lock();$('enter').disabled=true;
+ try{await db.auth.signOut({scope:'local'})}finally{location.reload()}
 };
-if(db){db.auth.onAuthStateChange((event,session)=>{if(owner&&owner!==session?.user?.id)location.reload()});load().catch(()=>{$('login').hidden=false;msg('Chargement impossible. Reconnectez-vous.')})}else msg('Service indisponible. Actualisez la page.');
+$('login').onsubmit=async e=>{
+ e.preventDefault();
+ if(!db||$('enter').disabled)return;
+ $('enter').disabled=true;msg('Connexion en cours…');
+ try{
+  await result(db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target))));
+  e.target.reset();msg('');await load()
+ }catch{owner=null;lock();msg('Connexion impossible. Vérifiez vos identifiants et le réseau.')}
+ finally{$('enter').disabled=false}
+};
+if(db){
+ db.auth.onAuthStateChange((event,session)=>{if(owner&&owner!==session?.user?.id){lock();location.reload()}});
+ $('enter').disabled=false
+}else msg('Service indisponible. Actualisez la page.');
 </script></html>
