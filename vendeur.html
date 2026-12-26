@@ -10,14 +10,36 @@
 <dialog id="modal"><form id="editor"><h2 id="title"></h2>
 <label>Nom de la pièce<input name="name" required maxlength="150"></label><label>Catégorie<select required name="category_id" id="category"></select></label>
 <div class="pair"><label>Prix (DA)<input type="number" name="price" required min="0" step=".01"></label><label>Stock<input name="stock" type="number" min="0" required value="1"></label></div>
-<label>Référence, modèles compatibles et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
+<div style="grid-column:1/-1;width:100%;min-width:0"><label for="pcRefs"><strong>Références des PC compatibles</strong></label><small id="pcHelp" style="display:block;margin:4px 0 8px">Une référence par ligne ou séparée par une virgule. Appuyez sur Entrée pour ajouter un autre modèle.</small><textarea id="pcRefs" name="compatible_pcs" rows="3" style="width:100%;box-sizing:border-box;resize:vertical" aria-describedby="pcHelp" placeholder="Ex. Dell Latitude 5400&#10;Dell Latitude 5410"></textarea><div id="pcPreview" aria-live="polite"></div></div><label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
 <label>Photo de la pièce<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
 <label>Ou lien de la photo<input type="url" id="url" placeholder="https://…"></label>
 <img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-',{auth:{persistSession:false,detectSessionInUrl:false,storageKey:'it-market-vendeur'}});const $=id=>document.getElementById(id);function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}function report(e){$('status').textContent=e?.message||''}
+const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-',{auth:{persistSession:false,detectSessionInUrl:false,storageKey:'it-market-vendeur'}});const $=id=>document.getElementById(id);
+function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
+function pcBadges(refs){
+ const group=node('div','');group.className='pcBadges';
+ if(refs?.length){
+ group.append(node('small','PC compatibles ('+refs.length+')'));
+ for(const ref of refs)group.append(node('span',ref))
+ }
+ return group
+}
+
+function splitPCs(raw){
+ const unique=new Map();
+ for(const value of raw.split(/[\n\r,;،؛]+/)){
+ const ref=value.trim().replace(/\s+/g,' '),key=pcKey(ref);
+ if(key&&!unique.has(key))unique.set(key,ref)
+ }
+ return [...unique.values()]
+}
+function previewPCs(){$('pcPreview').replaceChildren(pcBadges(splitPCs($('pcRefs').value)))}
+$('pcRefs').addEventListener('input',previewPCs);
+$('pcRefs').form.addEventListener('reset',()=>$('pcPreview').replaceChildren());
+function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}function report(e){$('status').textContent=e?.message||''}
 
 const validPhoto=s=>/^(https?:\/\/|data:image\/(jpeg|webp|png);base64,)/i.test(s);
 const watcher=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){
@@ -39,7 +61,7 @@ function draw(){
  const tile=node('div',label);tile.className='tile';tile.append(node('strong',count));s.append(tile)}
  const grid=$('mine');grid.replaceChildren();
  for(const p of items){
- if(!p.name.toLowerCase().includes($('search').value.trim().toLowerCase())||![true,p.published,!p.published,!p.stock][$('filter').selectedIndex])continue;
+ if(![p.name,...(p.compatible_pcs||[])].some(v=>pcKey(v).includes(pcKey($('search').value)))||![true,p.published,!p.published,!p.stock][$('filter').selectedIndex])continue;
  const d=node('article','');thumbnail(d,p);
  const row=node('div','');row.className='row';
  const del=act('Supprimer',async()=>{
@@ -49,14 +71,14 @@ function draw(){
  catch{msg('Suppression non confirmée. Actualisez la page.');del.disabled=false}
  });del.className='danger';
  row.append(act('Modifier',()=>edit(p)),del);
- d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
+ d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),pcBadges(p.compatible_pcs),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
  }
  if(!grid.children.length)grid.append(node('p',items.length?'Aucun résultat.':'Ajoutez votre première pièce.'))
 }
 $('search').oninput=$('filter').onchange=draw;
 function preview(v){picture=v||'';$('preview').hidden=!validPhoto(v);if(validPhoto(v))$('preview').src=v;else $('preview').removeAttribute('src')}
 function edit(p){
- editor.reset();current=p;$('err').textContent='';$('title').textContent=p?'Modifier la pièce':'Nouvelle pièce';
+ editor.reset();$('pcRefs').value=(p?.compatible_pcs||[]).join('\n');previewPCs();current=p;$('err').textContent='';$('title').textContent=p?'Modifier la pièce':'Nouvelle pièce';
  if(p)for(const k of ['name','category_id','price','stock','description','published'])editor.elements.namedItem(k).value=p[k]??'';
  preview(p?.image_url);$('url').value=picture.startsWith('http')?picture:'';modal.showModal()
 }
@@ -81,7 +103,7 @@ $('photo').onchange=async()=>{
 modal.oncancel=e=>{if(busy)e.preventDefault()};
 editor.onsubmit=async e=>{
  e.preventDefault();if(busy||$('save').disabled)return;
- const f=Object.fromEntries(new FormData(editor));f.name=f.name.trim();
+ const f=Object.fromEntries(new FormData(editor));f.name=f.name.trim();f.compatible_pcs=splitPCs(f.compatible_pcs);
  if(!f.name||(picture&&!validPhoto(picture)))return $('err').textContent='Vérifiez le nom et le lien de la photo.';
  Object.assign(f,{owner_id:owner,image_url:picture||null,price:Number(f.price),stock:Number(f.stock),published:f.published==='true',category_id:f.category_id||null});
  busy=true;$('save').disabled=$('cancel').disabled=true;
