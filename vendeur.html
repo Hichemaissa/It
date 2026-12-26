@@ -6,12 +6,12 @@
 <main><p id="status" role="status"></p>
 <form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button id="enter" disabled class="primary">Se connecter</button></form>
 <div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
-<div id="stats"></div><section class="row"><h2>Mes produits</h2><input type="search" id="search" placeholder="Rechercher un produit" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter un produit</button></section><div id="mine"></div></div></main>
+<div id="stats"></div><section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div></main>
 <dialog id="modal"><form id="editor"><h2 id="title"></h2>
-<label>Nom du produit<input name="name" required maxlength="150"></label><label>Catégorie<select name="category_id" id="category"></select></label>
+<label>Nom de la pièce<input name="name" required maxlength="150"></label><label>Catégorie<select required name="category_id" id="category"></select></label>
 <div class="pair"><label>Prix (DA)<input type="number" name="price" required min="0" step=".01"></label><label>Stock<input name="stock" type="number" min="0" required value="1"></label></div>
-<label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
-<label>Photo du produit<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+<label>Référence, modèles compatibles et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
+<label>Photo de la pièce<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
 <label>Ou lien de la photo<input type="url" id="url" placeholder="https://…"></label>
 <img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
@@ -35,7 +35,7 @@ function act(t,fn){const b=node('button',t);b.onclick=fn;return b}
 function draw(){
  watcher.disconnect();
  const s=$('stats');s.replaceChildren();
- for(const [label,count] of [['Produits',items.length],['En ligne',items.filter(x=>x.published).length],['En rupture',items.filter(x=>!x.stock).length]]){
+ for(const [label,count] of [['Pièces',items.length],['En ligne',items.filter(x=>x.published).length],['En rupture',items.filter(x=>!x.stock).length]]){
  const tile=node('div',label);tile.className='tile';tile.append(node('strong',count));s.append(tile)}
  const grid=$('mine');grid.replaceChildren();
  for(const p of items){
@@ -45,18 +45,18 @@ function draw(){
  const del=act('Supprimer',async()=>{
  if(!confirm('Supprimer définitivement « '+p.name+' » ?'))return;
  del.disabled=true;
- try{await result(db.from('products').delete().eq('id',p.id).eq('owner_id',owner).select('id').single());items=items.filter(x=>x.id!==p.id);draw();msg('Produit supprimé.')}
+ try{await result(db.from('products').delete().eq('id',p.id).eq('owner_id',owner).select('id').single());items=items.filter(x=>x.id!==p.id);draw();msg('Pièce supprimée.')}
  catch{msg('Suppression non confirmée. Actualisez la page.');del.disabled=false}
  });del.className='danger';
  row.append(act('Modifier',()=>edit(p)),del);
  d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
  }
- if(!grid.children.length)grid.append(node('p',items.length?'Aucun résultat.':'Ajoutez votre premier produit.'))
+ if(!grid.children.length)grid.append(node('p',items.length?'Aucun résultat.':'Ajoutez votre première pièce.'))
 }
 $('search').oninput=$('filter').onchange=draw;
 function preview(v){picture=v||'';$('preview').hidden=!validPhoto(v);if(validPhoto(v))$('preview').src=v;else $('preview').removeAttribute('src')}
 function edit(p){
- editor.reset();current=p;$('err').textContent='';$('title').textContent=p?'Modifier le produit':'Nouveau produit';
+ editor.reset();current=p;$('err').textContent='';$('title').textContent=p?'Modifier la pièce':'Nouvelle pièce';
  if(p)for(const k of ['name','category_id','price','stock','description','published'])editor.elements.namedItem(k).value=p[k]??'';
  preview(p?.image_url);$('url').value=picture.startsWith('http')?picture:'';modal.showModal()
 }
@@ -90,7 +90,7 @@ editor.onsubmit=async e=>{
  const saved=await result((current?q.update(f).eq('owner_id',owner).eq('id',current.id):q.insert(f)).select('id').single());
  const entry={...f,id:saved.id};
  if(current)items=items.map(x=>x.id===entry.id?entry:x);else items.unshift(entry);
- modal.close();$('filter').selectedIndex=0;$('search').value='';draw();msg(f.published?'Produit enregistré et publié.':'Brouillon enregistré.')
+ modal.close();$('filter').selectedIndex=0;$('search').value='';draw();msg(f.published?'Pièce enregistrée et publiée.':'Brouillon enregistré.')
  }catch{$('err').textContent='Enregistrement non confirmé. Vérifiez votre connexion et votre liste avant de réessayer.'}
  finally{busy=false;$('save').disabled=$('cancel').disabled=false}
 };
@@ -102,7 +102,7 @@ async function load(){
  if(!p?.active){owner=null;await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
  $('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
  const cats=await result(db.from('categories').select('id,name').order('name'));
- $('category').replaceChildren(new Option('Sans catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
+ $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
  items=await result(db.from('products').select('*').eq('owner_id',owner).order('created_at',{ascending:false}));
  $('member').hidden=false;draw()
 }
