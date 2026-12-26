@@ -1,7 +1,18 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma boutique • IT Market DZ</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#14253e;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:#10243e;color:white;padding:18px max(5%,calc(50% - 540px))}header b{color:#ffad59}header a{color:white}main{width:min(1080px,92%);margin:auto}section,form,article,.tile{background:white;padding:20px;border:1px solid #dfe5ef;border-radius:16px}h1,h2,h3,p{margin:0 0 8px;overflow-wrap:anywhere}h1{font-size:clamp(24px,4vw,34px)}a{color:#185286}button,input,select,textarea{font:inherit;padding:11px 14px;border:1px solid #cfd9e4;border-radius:10px;background:white;color:inherit;max-width:100%}button{font-weight:600;cursor:pointer}button:hover{box-shadow:0 0 0 2px #6499cc}button:disabled{opacity:.55}.primary{background:#ff993e;border-color:transparent;color:#13223b}.danger,#err{color:#a12b24}input,select,textarea{width:100%;display:block;margin-top:5px}label{display:block;margin-bottom:14px;font-weight:600}#login{max-width:430px;margin:7vh auto;padding:30px}#stats,#mine,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.pair{grid-template-columns:1fr 1fr;margin:0}.tile{color:#506178}.tile strong{display:block;font-size:28px;color:#122844}#status{padding:12px 0;color:#8f3a06}#search{width:270px}article{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}article .row{margin-top:auto}img{width:100%;height:165px;object-fit:contain;border-radius:10px;background:#f5f7fb}small{color:#455e79}dialog{border:none;padding:0;border-radius:16px;width:min(520px,96%);max-height:94dvh}dialog::backdrop{background:#0b1a31aa}#preview{height:100px}#identity{overflow-wrap:anywhere}#stats .tile:first-child{background:#173956;color:#ebf5ff}#stats .tile:first-child strong{color:white}@media(max-width:740px){#mine{grid-template-columns:1fr}#stats{gap:6px}.tile{font-size:12px;padding:10px}.tile strong{font-size:22px}#search{width:100%}form{padding:14px}input,textarea,select{font-size:16px}}#needCard:not(:empty){background:#f3f7fc;border-radius:12px;padding:14px;margin-bottom:16px}#needMatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;max-height:240px;overflow:auto;padding:4px;margin-top:8px}#needMatches button{text-align:left;font-size:14px}
-.watchGrid{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin-bottom:20px}.watchGrid section{min-width:0}.watchGrid p{font-size:14px}.watchGrid button{font-size:14px;padding:8px 12px}.watchGrid #needForm{padding:10px 0;border:0}.watchGrid label{margin:0}#needActions label{margin-bottom:10px}#needs,#alerts{max-height:380px;overflow:auto;overflow-wrap:anywhere}.watchItem{border-top:1px solid #e0e6ee;padding:12px 4px}.watchItem strong{min-width:0;flex:1}.watchItem.fresh{background:#fff7ee;border-left:4px solid #f88922;padding-left:12px}.watchItem time{display:block;font-size:13px;color:#465975;margin:6px 0}#unread:not(:empty){font-size:14px;background:#ffab59;padding:3px 9px;border-radius:20px}#watchError{color:#a12b24}@media(max-width:770px){.watchGrid{grid-template-columns:1fr}}#pcRefs[hidden]{display:none!important}#chooseRef,#refSearch,#needText{width:100%;max-width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid #b9cad9;border-radius:9px;background:#fff;color:#15233b}#refNotice,.unknownPC{color:#9b3d14;font-weight:600;overflow-wrap:anywhere}#pcPreview button{background:#e4f2fe;color:#194b71;border:0;padding:7px 10px;margin:4px;border-radius:8px;overflow-wrap:anywhere;max-width:100%}#pcHelp{display:block}#pcReview{margin:14px 0;padding:10px;border:1px solid #d6dee6;border-radius:10px}#pcReview input{box-sizing:border-box;width:100%}#needBrands,#needSeries{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#needBrands button,#needSeries button{padding:7px 10px;color:#155585;background:white;border:1px solid #afc9df;border-radius:8px}#needCard{overflow-wrap:anywhere}#needActions[hidden]{display:none!important}#needText{width:100%}#needCard a{display:block;margin-top:10px}</style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#14253e;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:#10243e;color:white;padding:18px max(5%,calc(50% - 540px))}header b{color:#ffad59}header a{color:white}main{width:min(1080px,92%);margin:auto}section,form,article,.tile{background:white;padding:20px;border:1px solid #dfe5ef;border-radius:16px}h1,h2,h3,p{margin:0 0 8px;overflow-wrap:anywhere}h1{font-size:clamp(24px,4vw,34px)}a{color:#185286}button,input,select,textarea{font:inherit;padding:11px 14px;border:1px solid #cfd9e4;border-radius:10px;background:white;color:inherit;max-width:100%}button{font-weight:600;cursor:pointer}button:hover{box-shadow:0 0 0 2px #6499cc}button:disabled{opacity:.55}.primary{background:#ff993e;border-color:transparent;color:#13223b}.danger,#err{color:#a12b24}input,select,textarea{width:100%;display:block;margin-top:5px}label{display:block;margin-bottom:14px;font-weight:600}#login{max-width:430px;margin:7vh auto;padding:30px}#stats,#mine,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.pair{grid-template-columns:1fr 1fr;margin:0}.tile{color:#506178}.tile strong{display:block;font-size:28px;color:#122844}#status{padding:12px 0;color:#8f3a06}#search{width:270px}article{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}article .row{margin-top:auto}img{width:100%;height:165px;object-fit:contain;border-radius:10px;background:#f5f7fb}small{color:#455e79}dialog{border:none;padding:0;border-radius:16px;width:min(520px,96%);max-height:94dvh}dialog::backdrop{background:#0b1a31aa}#preview{height:100px}#identity{overflow-wrap:anywhere}#stats .tile:first-child{background:#173956;color:#ebf5ff}#stats .tile:first-child strong{color:white}@media(max-width:740px){#mine{grid-template-columns:1fr}#stats{gap:6px}.tile{font-size:12px;padding:10px}.tile strong{font-size:22px}#search{width:100%}form{padding:14px}input,textarea,select{font-size:16px}}#needCard:not(:empty){background:#f3f7fc;border-radius:12px;padding:14px;margin-bottom:16px}
+.watchGrid{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin-bottom:20px}.watchGrid section{min-width:0}.watchGrid p{font-size:14px}.watchGrid button{font-size:14px;padding:8px 12px}.watchGrid #needForm{padding:10px 0;border:0}.watchGrid label{margin:0}#needActions label{margin-bottom:10px}#needs,#alerts{max-height:380px;overflow:auto;overflow-wrap:anywhere}.watchItem{border-top:1px solid #e0e6ee;padding:12px 4px}.watchItem strong{min-width:0;flex:1}.watchItem.fresh{background:#fff7ee;border-left:4px solid #f88922;padding-left:12px}.watchItem time{display:block;font-size:13px;color:#465975;margin:6px 0}#unread:not(:empty){font-size:14px;background:#ffab59;padding:3px 9px;border-radius:20px}#watchError{color:#a12b24}@media(max-width:770px){.watchGrid{grid-template-columns:1fr}}#pcRefs[hidden]{display:none!important}#chooseRef,#refSearch,#needText{width:100%;max-width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid #b9cad9;border-radius:9px;background:#fff;color:#15233b}#refNotice,.unknownPC{color:#9b3d14;font-weight:600;overflow-wrap:anywhere}#pcPreview button{background:#e4f2fe;color:#194b71;border:0;padding:7px 10px;margin:4px;border-radius:8px;overflow-wrap:anywhere;max-width:100%}#pcHelp{display:block}#pcReview{margin:14px 0;padding:10px;border:1px solid #d6dee6;border-radius:10px}#pcReview input{box-sizing:border-box;width:100%}#needCard{overflow-wrap:anywhere}#needActions[hidden]{display:none!important}#needText{width:100%}#needCard a{display:block;margin-top:10px}
+#needFinder{position:relative;margin:0 0 12px;min-width:0}
+#needFinder input{width:100%;box-sizing:border-box;margin:0;padding:13px 14px;border:1px solid #adc1d5;border-radius:12px;background:white;font-size:16px;color:#10243e}
+#needFinder input:focus{outline:3px solid #daeafe;border-color:#2471b8}
+#needOptions{position:absolute;z-index:50;top:calc(100% + 3px);left:0;right:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid #bfd2e7;border-radius:12px;background:#fff;box-shadow:0 10px 24px #10243e24;padding:4px;box-sizing:border-box}
+#needOptions.up{top:auto;bottom:calc(100% + 3px)}
+#needOptions[hidden]{display:none!important}
+#needOptions [role=option]{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;border-radius:8px;padding:12px 10px;font-size:14px;color:#142d49;overflow-wrap:anywhere}
+#needOptions [role=option]:hover,#needOptions [aria-selected=true]{background:#eaf4ff;color:#074b91}
+#needOptions small{font-size:12px;color:#315e86;background:#eff5fb;padding:3px 6px;border-radius:6px}
+#needOptions p{padding:10px;margin:0;color:#53637a}
+</style>
 <header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
 <form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button id="enter" disabled class="primary">Se connecter</button></form>
@@ -9,8 +20,9 @@
 <div id="stats"></div><div class="watchGrid">
 <section><h2>Mes besoins</h2>
 <form id="needForm"><label>Type de pièce<select id="needPart"><option>Clavier</option><option>Carcasse</option><option>Dalle</option></select></label>
-<label>Marque ou référence<input id="needText" type="search" autocomplete="off" placeholder="Dell, Aspire, ThinkPad T480…" required maxlength="150"></label>
-<div id="needBrands"></div><div id="needCard" aria-live="polite"></div>
+<label for="needText">Marque ou référence</label>
+<div id="needFinder"><input id="needText" type="search" placeholder="Rechercher une marque ou un modèle…" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
+<div id="needCard" aria-live="polite"></div>
 <div id="needActions" hidden><button class="primary" id="needAdd" type="submit">＋ Ajouter</button></div></form>
 
 
@@ -250,22 +262,26 @@ async function syncWatch(){
  }catch{if(version===watchVersion)$('watchError').textContent='Actualisation impossible. Réessayez.'}
  finally{if(version===watchVersion)watchBusy=false}
 }
-let needChoice='';
+let needChoice='',cursorNeed=-1;
+const finder=$('needText'),menuNeed=$('needOptions');
+function hideNeed(){
+ menuNeed.hidden=true;cursorNeed=-1;finder.setAttribute('aria-expanded','false');finder.removeAttribute('aria-activedescendant')
+}
+function fitNeed(){
+ if(menuNeed.hidden)return;
+ const r=finder.getBoundingClientRect(),v=window.visualViewport,top=v?.offsetTop||0;
+ const below=top+(v?.height||innerHeight)-r.bottom-10,above=r.top-top-10;
+ const up=below<165&&above>below;
+ menuNeed.classList.toggle('up',up);
+ menuNeed.style.maxHeight=Math.max(48,Math.min(275,up?above:below))+'px'
+}
 function renderNeed(){
- const input=$('needText'),card=$('needCard'),key=pcKey(input.value.trim()),part=$('needPart').value;
- const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
- function pick(label,query){
-  const b=node('button',label);b.type='button';
-  b.onclick=()=>{input.value=query;$('needStatus').textContent='';renderNeed();(needChoice?$('needAdd'):input).focus()};
-  return b
- }
- $('needBrands').replaceChildren(...[...new Set(catalog.map(p=>p.brand))].map(b=>pick(b,b)));
- card.replaceChildren();$('needActions').hidden=true;needChoice='';
- if(!catalog.length){card.append(node('small','Catalogue indisponible. Actualisez la page.'));return}
+ const input=finder,card=$('needCard'),key=pcKey(input.value.trim()),part=$('needPart').value;
+ hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';
  if(!key)return;
- const words=refKey(input.value).split(' ');
- const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(pcKey(w))));
- if(!rows.length){card.append(node('strong','Référence introuvable. Vérifiez le modèle ou choisissez une marque.'));return}
+ const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
+ const words=refKey(input.value).split(' ').map(pcKey);
+ const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
  const exact=rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
  if(exact.length===1){
   const p=exact[0];needChoice=p.label;
@@ -278,15 +294,50 @@ function renderNeed(){
   }
   $('needActions').hidden=false;return
  }
- card.append(node('strong',part+' · '+rows.length+' modèle(s)'));
- const series=node('div','');series.id='needSeries';
- for(const name of new Set(rows.map(p=>p.brand+' '+p.series)))series.append(pick(name,name));
- const list=node('div','');list.id='needMatches';
- for(const p of rows)list.append(pick(p.label,p.label));
- card.append(series,list)
+
+ if(document.activeElement!==finder)return;
+ function option(title,hint){
+  const item=node('div','');item.id='needOpt'+menuNeed.children.length;
+  item.setAttribute('role','option');item.setAttribute('aria-selected','false');
+  item.append(node('strong',title),node('small',hint));
+  item.onclick=()=>{finder.value=title;finder.focus({preventScroll:true});renderNeed();if(needChoice)$('needAdd').focus({preventScroll:true})};
+  menuNeed.append(item)
+ }
+ if(!rows.length)menuNeed.append(node('p',catalog.length?'Aucune référence trouvée. Vérifiez la saisie.':'Catalogue indisponible.'));
+ const families=new Set(rows.map(p=>p.brand+' '+p.series));
+ if(rows.length>1)for(const family of families){
+  if(pcKey(family)!==key&&pcKey(family).includes(key))option(family,'Série')
+ }
+ for(const p of rows)option(p.label,part);
+ menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
 }
-$('needText').oninput=$('needPart').onchange=()=>{$('needStatus').textContent='';renderNeed()};
-$('needText').onkeydown=e=>{if(e.key==='Enter'&&!needChoice){e.preventDefault();$('needCard').querySelector('#needMatches button')?.focus()}};
+finder.oninput=$('needPart').onchange=()=>{$('needStatus').textContent='';renderNeed()};
+finder.onfocus=renderNeed;
+finder.onclick=()=>{if(menuNeed.hidden)renderNeed()};
+menuNeed.onmousedown=e=>e.preventDefault();
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#needFinder'))hideNeed()});
+finder.onblur=()=>setTimeout(()=>{if(document.activeElement!==finder)hideNeed()},160);
+window.addEventListener('resize',fitNeed);window.visualViewport?.addEventListener('resize',fitNeed);
+window.addEventListener('scroll',fitNeed,true);
+finder.onkeydown=e=>{
+ if(e.isComposing)return;
+ if(e.key==='Escape'){e.preventDefault();hideNeed();return}
+ if(e.key==='Tab'){hideNeed();return}
+ if(e.key==='Enter'){
+  e.preventDefault();
+  if(needChoice)$('needAdd').focus();
+  else if(!menuNeed.hidden)menuNeed.querySelectorAll('[role=option]')[Math.max(0,cursorNeed)]?.click();
+  return
+ }
+ if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+ e.preventDefault();if(menuNeed.hidden)renderNeed();
+ const opts=menuNeed.querySelectorAll('[role=option]');if(!opts.length)return;
+ opts[cursorNeed]?.setAttribute('aria-selected','false');
+ cursorNeed=cursorNeed<0?(e.key==='ArrowDown'?0:opts.length-1):(cursorNeed+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;
+ const chosen=opts[cursorNeed];chosen.setAttribute('aria-selected','true');finder.setAttribute('aria-activedescendant',chosen.id);
+ if(chosen.offsetTop<menuNeed.scrollTop)menuNeed.scrollTop=chosen.offsetTop;
+ else if(chosen.offsetTop+chosen.offsetHeight>menuNeed.scrollTop+menuNeed.clientHeight)menuNeed.scrollTop=chosen.offsetTop+chosen.offsetHeight-menuNeed.clientHeight
+};
 $('needForm').onsubmit=async e=>{
  e.preventDefault();if(!needChoice||$('needAdd').disabled)return;
  let q=[$('needPart').value,needChoice].filter(Boolean).join(' ');
