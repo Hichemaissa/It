@@ -1,12 +1,19 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma boutique • IT Market DZ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#14253e;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:#10243e;color:white;padding:18px max(5%,calc(50% - 540px))}header b{color:#ffad59}header a{color:white}main{width:min(1080px,92%);margin:auto}section,form,article,.tile{background:white;padding:20px;border:1px solid #dfe5ef;border-radius:16px}h1,h2,h3,p{margin:0 0 8px;overflow-wrap:anywhere}h1{font-size:clamp(24px,4vw,34px)}a{color:#185286}button,input,select,textarea{font:inherit;padding:11px 14px;border:1px solid #cfd9e4;border-radius:10px;background:white;color:inherit;max-width:100%}button{font-weight:600;cursor:pointer}button:hover{box-shadow:0 0 0 2px #6499cc}button:disabled{opacity:.55}.primary{background:#ff993e;border-color:transparent;color:#13223b}.danger,#err{color:#a12b24}input,select,textarea{width:100%;display:block;margin-top:5px}label{display:block;margin-bottom:14px;font-weight:600}#login{max-width:430px;margin:7vh auto;padding:30px}#stats,#mine,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.pair{grid-template-columns:1fr 1fr;margin:0}.tile{color:#506178}.tile strong{display:block;font-size:28px;color:#122844}#status{padding:12px 0;color:#8f3a06}#search{width:270px}article{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}article .row{margin-top:auto}img{width:100%;height:165px;object-fit:contain;border-radius:10px;background:#f5f7fb}small{color:#455e79}dialog{border:none;padding:0;border-radius:16px;width:min(520px,96%);max-height:94dvh}dialog::backdrop{background:#0b1a31aa}#preview{height:100px}#identity{overflow-wrap:anywhere}#stats .tile:first-child{background:#173956;color:#ebf5ff}#stats .tile:first-child strong{color:white}@media(max-width:740px){#mine{grid-template-columns:1fr}#stats{gap:6px}.tile{font-size:12px;padding:10px}.tile strong{font-size:22px}#search{width:100%}form{padding:14px}input,textarea,select{font-size:16px}}
-</style>
+.watchGrid{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin-bottom:20px}.watchGrid section{min-width:0}.watchGrid p{font-size:14px}.watchGrid button{font-size:14px;padding:8px 12px}.watchGrid #needForm{padding:10px 0;border:0}.watchGrid label{margin:0}#needText{flex:1 1 190px;margin:0}#needs,#alerts{max-height:380px;overflow:auto;overflow-wrap:anywhere}.watchItem{border-top:1px solid #e0e6ee;padding:12px 4px}.watchItem strong{min-width:0;flex:1}.watchItem.fresh{background:#fff7ee;border-left:4px solid #f88922;padding-left:12px}.watchItem time{display:block;font-size:13px;color:#465975;margin:6px 0}#unread:not(:empty){font-size:14px;background:#ffab59;padding:3px 9px;border-radius:20px}#watchError{color:#a12b24}@media(max-width:770px){.watchGrid{grid-template-columns:1fr}}</style>
 <header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
 <form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button id="enter" disabled class="primary">Se connecter</button></form>
 <div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
-<div id="stats"></div><section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div></main>
+<div id="stats"></div><div class="watchGrid">
+<section><h2>Mes besoins</h2>
+<p>Ajoutez une pièce par recherche. Vous serez averti ici dès qu’un autre vendeur la publie en stock ou la remet en stock.</p>
+<form id="needForm"><label for="needText">Pièce et modèle du PC</label>
+<div class="row"><input required minlength="2" maxlength="150" id="needText" placeholder="Ex. Clavier Dell Latitude 5400"><button class="primary" id="needAdd">＋ Ajouter</button></div></form>
+<p id="needStatus" role="status"></p><div id="needs"></div></section>
+<section><div class="row"><h2>Notifications <span id="unread" aria-live="polite"></span></h2><button id="refreshNeeds">Actualiser</button></div>
+<small>Disponibilités · Heure d’Alger</small><p id="watchError" role="status"></p><div id="alerts"></div></section></div><section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div></main>
 <dialog id="modal"><form id="editor"><h2 id="title"></h2>
 <label>Nom de la pièce<input name="name" required maxlength="150"></label><label>Catégorie<select required name="category_id" id="category"></select></label>
 <div class="pair"><label>Prix (DA)<input type="number" name="price" required min="0" step=".01"></label><label>Stock<input name="stock" type="number" min="0" required value="1"></label></div>
@@ -116,6 +123,83 @@ editor.onsubmit=async e=>{
  }catch{$('err').textContent='Enregistrement non confirmé. Vérifiez votre connexion et votre liste avant de réessayer.'}
  finally{busy=false;$('save').disabled=$('cancel').disabled=false}
 };
+let watchTimer,watchVersion=0,lastWatch='',watchBusy=false;
+const algerTime=new Intl.DateTimeFormat('fr-DZ',{timeZone:'Africa/Algiers',dateStyle:'short',timeStyle:'medium'});
+function elapsed(when){
+ const secs=Math.max(0,Math.floor((Date.now()-Date.parse(when))/1000));
+ return secs<60?'à l’instant':'il y a '+(secs<3600?Math.floor(secs/60)+' min':secs<86400?Math.floor(secs/3600)+' h':Math.floor(secs/86400)+' j')
+}
+function watchAction(label,run){
+ const b=node('button',label);b.type='button';
+ b.onclick=async()=>{b.disabled=true;try{await run()}catch{$('watchError').textContent='Action impossible. Réessayez.'}finally{b.disabled=false}};
+ return b
+}
+function needRow(n){
+ const el=node('div','');el.className='row watchItem';
+ el.append(node('strong',n.query),watchAction('Retirer',async()=>{
+ if(!confirm('Retirer « '+n.query+' » et ses notifications ?'))return;
+ await result(db.from('seller_needs').delete().eq('id',n.id).select('id').single());await syncWatch()
+ }));return el
+}
+function alertRow(a){
+ const el=node('div',''),p=a.products,available=p&&p.stock>0;
+ el.className='watchItem'+(a.seen?'':' fresh');
+ el.append(node('small',(a.seen?'':'NOUVEAU · ')+a.seller_needs.query),
+ node('h3',p?p.name:'Annonce indisponible'));
+ const t=node('time',elapsed(a.alerted_at)+' · '+algerTime.format(new Date(a.alerted_at)));t.dateTime=a.alerted_at;el.append(t);
+ const actions=node('div','');actions.className='row';
+ if(p){
+ el.append(node('p',(available?'En stock ('+p.stock+')':'Rupture de stock')+' · '+Number(p.price).toLocaleString('fr-DZ')+' DA'),pcBadges(p.compatible_pcs));
+ if(p.description)el.append(node('p',p.description));
+ const link=node('a','Voir la boutique ↗');link.href='./?vendeur='+encodeURIComponent(p.owner_id);link.target='_blank';link.rel='noopener';actions.append(link)
+ }
+ if(!a.seen)actions.append(watchAction('Marquer comme lu',async()=>{
+ await result(db.from('part_alerts').update({seen:true}).eq('id',a.id).eq('alerted_at',a.alerted_at));await syncWatch()
+ }));
+ el.append(actions);return el
+}
+async function syncWatch(){
+ if(!owner||$('member').hidden)return;
+ const version=++watchVersion;watchBusy=true;
+ try{
+ const [needs,alerts]=await Promise.all([
+ result(db.from('seller_needs').select('id,query').order('created_at',{ascending:false})),
+ result(db.from('part_alerts').select('id,alerted_at,seen,seller_needs!inner(query),products(name,owner_id,stock,price,description,compatible_pcs)').order('alerted_at',{ascending:false}))
+ ]);
+ if(version!==watchVersion)return;
+ $('watchError').textContent='';
+ const key=JSON.stringify([needs,alerts,alerts.map(a=>elapsed(a.alerted_at))]);
+ if(key===lastWatch)return;
+ const count=alerts.filter(a=>!a.seen).length;
+ $('unread').textContent=count?String(count):'';
+ document.title=(count?'('+count+') ':'')+'Ma boutique • IT Market DZ';
+ $('needs').replaceChildren(...(needs.length?needs.map(needRow):[node('small','Aucune recherche enregistrée.')]));
+ $('alerts').replaceChildren(...(alerts.length?alerts.map(alertRow):[node('p','Aucune notification pour le moment.')]));
+ lastWatch=key
+ }catch{if(version===watchVersion)$('watchError').textContent='Actualisation impossible. Réessayez.'}
+ finally{if(version===watchVersion)watchBusy=false}
+}
+$('needForm').onsubmit=async e=>{
+ e.preventDefault();const q=$('needText').value.trim().replace(/\s+/g,' ');
+ if(q.length<2||!/[\p{L}\p{N}]/u.test(q)){$('needStatus').textContent='Précisez la pièce recherchée.';return}
+ $('needAdd').disabled=true;
+ try{
+ await result(db.from('seller_needs').insert({query:q}));
+ $('needText').value='';$('needStatus').textContent='Recherche enregistrée.';await syncWatch()
+ }catch(err){$('needStatus').textContent=err.code==='23505'?'Déjà dans votre liste.':'Enregistrement impossible. Réessayez.'}
+ finally{$('needAdd').disabled=false}
+};
+$('refreshNeeds').onclick=syncWatch;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWatch()});
+function startWatch(){
+ clearInterval(watchTimer);syncWatch();
+ watchTimer=setInterval(()=>{if(!document.hidden&&!watchBusy)syncWatch()},20000)
+}
+function stopWatch(){
+ clearInterval(watchTimer);watchVersion++;lastWatch='';watchBusy=false;
+ for(const id of ['alerts','needs','unread','watchError','needStatus'])$(id).replaceChildren();
+ $('needForm').reset();document.title='Ma boutique • IT Market DZ'
+}
 async function load(){
  const {data:{user}}=await db.auth.getUser();
  $('login').hidden=!!user;if(!user)throw Error();
@@ -126,10 +210,11 @@ async function load(){
  const cats=await result(db.from('categories').select('id,name').order('name'));
  $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
  items=await result(db.from('products').select('*').eq('owner_id',owner).order('created_at',{ascending:false}));
- $('member').hidden=false;draw()
+ $('member').hidden=false;draw();startWatch()
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('shop').href);msg('Lien public copié.')}catch{prompt('Lien public',$('shop').href)}};
 function lock(){
+ stopWatch();
  $('member').hidden=true;
  if(modal.open)modal.close();
  $('login').reset();
