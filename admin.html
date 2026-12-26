@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration — IT Market DZ</title><link rel="stylesheet" href="style.css"><style>[hidden]{display:none!important}body{background:#f3f5f9;color:#18243a}header{background:#17243b;color:white;position:static}main{max-width:1500px}#member{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}.side{background:#17243b;color:white;padding:18px;border-radius:16px;align-self:start;position:sticky;top:12px}.side button{display:block;width:100%;text-align:left;margin:6px 0;background:transparent}.side button.selected,.side button:hover{background:#365479}.panel{background:white;border:1px solid #e0e6ef;border-radius:16px;padding:24px;min-width:0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#eef3fa;padding:18px;border-radius:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.panel form{max-width:100%}#status:not(:empty){background:#fff2df;padding:12px;border-radius:8px}#login{margin:40px auto;max-width:420px}@media(max-width:760px){#member{grid-template-columns:1fr}.side{position:static}.side button{display:inline-block;width:auto}.panel{padding:14px}}#newAccount summary{cursor:pointer;background:#174c82;color:white;font-weight:600;border-radius:9px;padding:12px 16px;width:fit-content}#accountForm{display:grid;gap:14px;margin:14px 0;padding:16px;background:#f3f6fa;border-radius:12px}#accountForm input{box-sizing:border-box;width:100%;display:block;margin:6px 0 0}#accountStatus{font-weight:600;color:#174c82}#categoryList .entry{border-bottom:1px solid #dae2ed;padding:15px 0;overflow-wrap:anywhere}#categoryList small{display:block;color:#485d74}#categoryList button:last-child{color:#982419;background:#ffefed;margin-left:6px}#categoryList button:disabled{opacity:.55;cursor:not-allowed}#catNote{color:#174c82;font-weight:600}#catForm input{flex:1;min-width:120px}#categoriesPanel input{max-width:100%;box-sizing:border-box}#alerts{display:grid;gap:16px;margin-top:18px}.noticePart{border:1px solid #dce3ec;border-radius:16px;padding:18px;background:white;overflow-wrap:anywhere;min-width:0}.noticeHead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.noticeHead time{font-size:13px;color:#536580}.noticeBody{display:grid;grid-template-columns:minmax(130px,24%) minmax(0,1fr);gap:18px;margin-top:14px}.noticePhoto{background:#f5f7fa;border-radius:12px;display:grid;place-items:center;min-height:120px;align-self:start;color:#536580}.noticePhoto:empty:after{content:"Photo indisponible"}.noticePhoto img{width:100%;height:165px;object-fit:contain}.noticePart dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;margin:12px 0}.noticePart dt{font-size:13px;color:#546680}.noticePart dd{margin:2px 0;font-weight:650}.noticePart p{white-space:pre-wrap;margin:6px 0 12px}.noticePart a{color:#194f89;text-decoration:underline}.noticePart h3{margin:0}.noticePart small{color:#536580}@media(max-width:680px){.noticeBody{grid-template-columns:minmax(0,1fr)}.noticePart{padding:12px}}.needLine,.needItem,.needTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.needLine input,.needItem strong{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}.needItem{padding:16px 0;border-bottom:1px solid #dee4eb}.needTools{margin:15px 0}.needTools button[aria-pressed=true],.needItem .goMatch{background:#126444;color:white}.needItem .removeNeed{background:#fff2ef;color:#962622}.needOk,.needCount{display:inline-block;border-radius:16px;padding:5px 12px;font-size:14px;font-weight:700;overflow-wrap:anywhere}.needOk{color:#075533;background:#daf6e8;margin:0 0 12px}.needCount{background:#c91e38;color:#fff;padding:2px 9px;margin-left:8px}.needCount:empty{display:none}#alerts .matchedPart{border:2px solid #249463;background:#fbfffc}#adminNeedForm{display:block;padding:15px;background:#f3f6fa;border-radius:12px}#adminNeedForm label{display:block;margin-bottom:6px}#watchFailure:not(:empty){color:#912c14;background:#fff3e4;padding:10px}#adminNeedNote{overflow-wrap:anywhere}</style><header><strong>IT Market DZ</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" required placeholder="E-mail"><input name="password" type="password" required placeholder="Mot de passe"><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="pcRefs"><strong>Références des PC compatibles</strong></label><small id="pcHelp" style="display:block;margin:4px 0 8px">Une référence par ligne ou séparée par une virgule. Appuyez sur Entrée pour ajouter un autre modèle.</small><textarea id="pcRefs" name="compatible_pcs" rows="3" style="width:100%;box-sizing:border-box;resize:vertical" aria-describedby="pcHelp" placeholder="Ex. Dell Latitude 5400&#10;Dell Latitude 5410"></textarea><div id="pcPreview" aria-live="polite"></div></div><textarea name="description" placeholder="Description et contact"></textarea><input name="image_url" type="url" placeholder="URL de la photo"><button>Publier</button></form></section><section id="productsPanel" hidden><h2>Pièces et annonces</h2><div class="toolbar"><input id="searchProducts" placeholder="Rechercher une pièce" oninput="filterProducts()"><button onclick="showPanel('publishPanel')">Nouvelle pièce</button></div><div id="all" class="grid"></div></section><section id="usersPanel" hidden><h2>Utilisateurs</h2><div class="entry"><a href="vendeur.html" target="_blank" rel="noopener">Espace vendeur</a> <button onclick="copyLink('vendeur.html',this)">Copier le lien de connexion</button></div><details id="newAccount"><summary>＋ Ajouter un utilisateur</summary>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration — IT Market DZ</title><link rel="stylesheet" href="style.css"><style>[hidden]{display:none!important}body{background:#f3f5f9;color:#18243a}header{background:#17243b;color:white;position:static}main{max-width:1500px}#member{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}.side{background:#17243b;color:white;padding:18px;border-radius:16px;align-self:start;position:sticky;top:12px}.side button{display:block;width:100%;text-align:left;margin:6px 0;background:transparent}.side button.selected,.side button:hover{background:#365479}.panel{background:white;border:1px solid #e0e6ef;border-radius:16px;padding:24px;min-width:0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#eef3fa;padding:18px;border-radius:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.panel form{max-width:100%}#status:not(:empty){background:#fff2df;padding:12px;border-radius:8px}#login{margin:40px auto;max-width:420px}@media(max-width:760px){#member{grid-template-columns:1fr}.side{position:static}.side button{display:inline-block;width:auto}.panel{padding:14px}}#newAccount summary{cursor:pointer;background:#174c82;color:white;font-weight:600;border-radius:9px;padding:12px 16px;width:fit-content}#accountForm{display:grid;gap:14px;margin:14px 0;padding:16px;background:#f3f6fa;border-radius:12px}#accountForm input{box-sizing:border-box;width:100%;display:block;margin:6px 0 0}#accountStatus{font-weight:600;color:#174c82}#categoryList .entry{border-bottom:1px solid #dae2ed;padding:15px 0;overflow-wrap:anywhere}#categoryList small{display:block;color:#485d74}#categoryList button:last-child{color:#982419;background:#ffefed;margin-left:6px}#categoryList button:disabled{opacity:.55;cursor:not-allowed}#catNote{color:#174c82;font-weight:600}#catForm input{flex:1;min-width:120px}#categoriesPanel input{max-width:100%;box-sizing:border-box}#alerts{display:grid;gap:16px;margin-top:18px}.noticePart{border:1px solid #dce3ec;border-radius:16px;padding:18px;background:white;overflow-wrap:anywhere;min-width:0}.noticeHead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.noticeHead time{font-size:13px;color:#536580}.noticeBody{display:grid;grid-template-columns:minmax(130px,24%) minmax(0,1fr);gap:18px;margin-top:14px}.noticePhoto{background:#f5f7fa;border-radius:12px;display:grid;place-items:center;min-height:120px;align-self:start;color:#536580}.noticePhoto:empty:after{content:"Photo indisponible"}.noticePhoto img{width:100%;height:165px;object-fit:contain}.noticePart dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;margin:12px 0}.noticePart dt{font-size:13px;color:#546680}.noticePart dd{margin:2px 0;font-weight:650}.noticePart p{white-space:pre-wrap;margin:6px 0 12px}.noticePart a{color:#194f89;text-decoration:underline}.noticePart h3{margin:0}.noticePart small{color:#536580}@media(max-width:680px){.noticeBody{grid-template-columns:minmax(0,1fr)}.noticePart{padding:12px}}.needLine,.needItem,.needTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.needLine input,.needItem strong{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}.needItem{padding:16px 0;border-bottom:1px solid #dee4eb}.needTools{margin:15px 0}.needTools button[aria-pressed=true],.needItem .goMatch{background:#126444;color:white}.needItem .removeNeed{background:#fff2ef;color:#962622}.needOk,.needCount{display:inline-block;border-radius:16px;padding:5px 12px;font-size:14px;font-weight:700;overflow-wrap:anywhere}.needOk{color:#075533;background:#daf6e8;margin:0 0 12px}.needCount{background:#c91e38;color:#fff;padding:2px 9px;margin-left:8px}.needCount:empty{display:none}#alerts .matchedPart{border:2px solid #249463;background:#fbfffc}#adminNeedForm{display:block;padding:15px;background:#f3f6fa;border-radius:12px}#adminNeedForm label{display:block;margin-bottom:6px}#watchFailure:not(:empty){color:#912c14;background:#fff3e4;padding:10px}#adminNeedNote{overflow-wrap:anywhere}#adminNeedForm .pcFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}#adminNeedForm .pcThree{grid-template-columns:repeat(3,minmax(0,1fr))}#adminNeedForm .pcFields label{min-width:0;font-weight:600}#adminNeedForm .pcFields :is(input,select){display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:5px;border:1px solid #c9d6e4;border-radius:9px;padding:11px;background:white;color:#17243b}#savedPC{padding:12px 0;margin:12px 0;border-block:1px solid #d6dfe9}#savedPC summary{cursor:pointer;font-weight:600}#pcMessage{overflow-wrap:anywhere}#adminNeedForm :is(#savePC,#resetPC){background:white;color:#174977;border:1px solid #b7cbdf}#adminNeedForm #adminNeedSave{background:#174977;color:white}@media(max-width:700px){#adminNeedForm .pcFields,#adminNeedForm .pcThree{grid-template-columns:1fr;gap:6px}}</style><header><strong>IT Market DZ</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" required placeholder="E-mail"><input name="password" type="password" required placeholder="Mot de passe"><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="pcRefs"><strong>Références des PC compatibles</strong></label><small id="pcHelp" style="display:block;margin:4px 0 8px">Une référence par ligne ou séparée par une virgule. Appuyez sur Entrée pour ajouter un autre modèle.</small><textarea id="pcRefs" name="compatible_pcs" rows="3" style="width:100%;box-sizing:border-box;resize:vertical" aria-describedby="pcHelp" placeholder="Ex. Dell Latitude 5400&#10;Dell Latitude 5410"></textarea><div id="pcPreview" aria-live="polite"></div></div><textarea name="description" placeholder="Description et contact"></textarea><input name="image_url" type="url" placeholder="URL de la photo"><button>Publier</button></form></section><section id="productsPanel" hidden><h2>Pièces et annonces</h2><div class="toolbar"><input id="searchProducts" placeholder="Rechercher une pièce" oninput="filterProducts()"><button onclick="showPanel('publishPanel')">Nouvelle pièce</button></div><div id="all" class="grid"></div></section><section id="usersPanel" hidden><h2>Utilisateurs</h2><div class="entry"><a href="vendeur.html" target="_blank" rel="noopener">Espace vendeur</a> <button onclick="copyLink('vendeur.html',this)">Copier le lien de connexion</button></div><details id="newAccount"><summary>＋ Ajouter un utilisateur</summary>
 <form id="accountForm" method="post">
 <label>Nom complet<input required name="name" maxlength="80" autocomplete="off"></label>
 <label>Adresse e-mail<input required name="email" type="email" maxlength="254" autocomplete="off"></label>
@@ -7,8 +7,22 @@
 <button id="createAccount" disabled>Créer le compte et son espace vendeur</button></form></details>
 <p role="status" id="accountStatus"></p><input id="searchUsers" placeholder="Rechercher un utilisateur" oninput="filterUsers()"><div id="users"></div></section><p id="watchFailure" role="status"></p><section id="adminNeedsPanel" hidden>
 <h2>Mes besoins</h2>
-<p>Ajoutez une recherche par pièce. Indiquez le modèle pour préciser la compatibilité, ou simplement « Clavier » pour voir tous les claviers.</p>
-<form id="adminNeedForm"><label for="adminNeedInput">Pièce recherchée</label><div class="needLine"><input id="adminNeedInput" placeholder="Ex. Clavier Dell Latitude 5400" minlength="2" maxlength="150" required><button id="adminNeedSave" type="submit">＋ Ajouter</button></div></form>
+<p>Choisissez une pièce et un PC, ou saisissez votre recherche directement. Les suggestions de modèles ne garantissent pas la compatibilité.</p>
+<form id="adminNeedForm">
+<div class="pcFields">
+<label>Type de pièce<select id="partKind"><option value="">Saisie libre</option><option>Clavier</option><option>Batterie</option><option value="Carcasse">Carcasse / coque</option></select></label>
+<label>Modèle suggéré<select id="pcQuick"><option value="">Choisir ou saisir un PC</option></select></label>
+</div>
+<div class="pcFields pcThree">
+<label>Marque<input id="pcBrand" list="brandOptions" maxlength="40" placeholder="Dell" autocomplete="off"></label>
+<label>Série<input id="pcSeries" list="seriesOptions" maxlength="45" placeholder="Latitude" autocomplete="off"></label>
+<label>Référence du PC<input id="pcModel" list="modelOptions" maxlength="50" placeholder="5600" autocomplete="off"></label>
+</div>
+<datalist id="brandOptions"></datalist><datalist id="seriesOptions"></datalist><datalist id="modelOptions"></datalist>
+<div class="needLine"><button type="button" id="savePC">＋ Enregistrer ce PC</button><button type="button" id="resetPC">Effacer le modèle</button></div>
+<p role="status" id="pcMessage"></p>
+<details id="savedPC"><summary>Mes modèles enregistrés</summary><small>Les changements de modèle ne modifient pas vos besoins déjà enregistrés.</small><div id="pcList"></div></details>
+<label for="adminNeedInput">Recherche à surveiller</label><div class="needLine"><input id="adminNeedInput" placeholder="Ex. Clavier Dell Latitude 5400" minlength="2" maxlength="150" required><button id="adminNeedSave" type="submit">＋ Ajouter</button></div></form>
 <p id="adminNeedNote" role="status"></p><div id="adminNeedRows"></div></section><section id="alertsPanel" hidden><div class="noticeHead"><h2>Notifications</h2><button type="button" id="refreshAlerts">Actualiser</button></div><small>Informations actuelles des pièces · Heure d’Alger</small><div class="needTools"><button id="allNotices">Toutes les notifications</button><button id="onlyNeeds">Mes besoins</button></div><div id="alerts"></div></section><section id="categoriesPanel" hidden><h2>Catégories</h2>
 <form id="catForm" class="toolbar"><input id="catName" required aria-label="Nom de catégorie" placeholder="Nouvelle catégorie"><button id="catSave">Ajouter</button><button type="button" id="catCancel" hidden>Annuler</button></form>
 <p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-');const $=id=>document.getElementById(id);
@@ -106,7 +120,100 @@ let watchingAdmin=null,watchEpoch=0,watchPending=false,lastAdminData='',selected
 const matchCount=node('span','');matchCount.className='needCount';matchCount.setAttribute('aria-live','polite');
 document.querySelector('#menu [data-panel="alertsPanel"]').append(matchCount);
 function correctPartName(s){return s.replace(/\b(?:calavier|clavieer|clavvier|clavire|clavie)(s?)\b/gi,(_,suffix)=>'Clavier'+suffix.toLowerCase())}
-function keyPart(s){return pcKey(correctPartName(String(s||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,''))}
+function keyPart(s){return pcKey(correctPartName(String(s||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(?:carcasse|coque|chassis|carcasa)s?\b/gi,'coque').replace(/\b(?:batteries?|battery)\b/gi,'batterie').replace(/\b(?:clavier|keyboard)s?\b/gi,'clavier'))}
+
+const notebooks={Dell:['Latitude','Inspiron','Vostro','Precision','XPS'],HP:['EliteBook','ProBook','Pavilion','Victus','ZBook'],Lenovo:['ThinkPad','IdeaPad','Legion','ThinkBook','Yoga'],ASUS:['VivoBook','ZenBook','ROG','TUF'],Acer:['Aspire','Swift','Nitro','TravelMate'],Toshiba:['Satellite','Tecra'],MSI:[],Samsung:['Galaxy Book'],Apple:['MacBook Air','MacBook Pro'],Huawei:['MateBook'],Fujitsu:['LIFEBOOK'],Microsoft:['Surface Laptop','Surface Pro']};
+let myPCs=[],allPCs=[],editPC=null,pcRequest=0;
+const cleanPC=v=>v.trim().replace(/\s+/g,' ');
+const pcLabel=p=>[p.brand,p.series,p.model].filter(Boolean).join(' ');
+const pcValues=()=>({brand:cleanPC($('pcBrand').value),series:cleanPC($('pcSeries').value),model:cleanPC($('pcModel').value)});
+function parsePC(raw){
+ const text=cleanPC(raw),[first,...tail]=text.split(' ');
+ const brand=Object.keys(notebooks).find(b=>b.toLowerCase()===first.toLowerCase())||first;
+ const rest=tail.join(' ');
+ const series=(notebooks[brand]||[]).find(x=>rest.toLowerCase()===x.toLowerCase()||rest.toLowerCase().startsWith(x.toLowerCase()+' '));
+ return {brand,series:series||'',model:series?rest.slice(series.length).trim():rest}
+}
+function listPC(id,vals){
+ const unique=new Map();
+ for(const v of vals)if(v&&!unique.has(keyPart(v)))unique.set(keyPart(v),v);
+ $(id).replaceChildren(...Array.from(unique.values(),v=>new Option(v,v)))
+}
+function suggestPC(){
+ const {brand,series}=pcValues();
+ const match=allPCs.filter(p=>!brand||keyPart(p.brand)===keyPart(brand));
+ const brands=Object.keys(notebooks).filter(b=>!brand||keyPart(b)===keyPart(brand));
+ listPC('seriesOptions',[...brands.flatMap(b=>notebooks[b]),...match.map(p=>p.series)]);
+ listPC('modelOptions',match.filter(p=>!series||keyPart(p.series)===keyPart(series)).map(p=>p.model))
+}
+function updatePCs(){
+ const map=new Map();
+ for(const p of [...myPCs,...(adminCache?.[1]||[]).filter(p=>p.published).flatMap(p=>(p.compatible_pcs||[]).filter(x=>x?.trim()).map(parsePC))]){
+  const k=keyPart(pcLabel(p));if(k&&!map.has(k))map.set(k,p)
+ }
+ allPCs=Array.from(map.values()).sort((a,b)=>pcLabel(a).localeCompare(pcLabel(b),'fr',{numeric:true}));
+ const select=$('pcQuick'),prev=select.value;
+ select.replaceChildren(new Option('Choisir ou saisir un PC',''),...allPCs.map(p=>new Option(pcLabel(p),pcLabel(p))));
+ select.value=allPCs.some(p=>pcLabel(p)===prev)?prev:'';
+ listPC('brandOptions',[...Object.keys(notebooks),...allPCs.map(p=>p.brand)]);suggestPC()
+}
+function composePC(){
+ $('adminNeedInput').value=[$('partKind').value,pcLabel(pcValues())].filter(Boolean).join(' ');
+ $('adminNeedInput').setCustomValidity('')
+}
+function fillPC(p={},editing=false){
+ editPC=editing?p.id:null;
+ $('savePC').textContent=editing?'Enregistrer les modifications':'＋ Enregistrer ce PC';
+ $('pcBrand').value=p.brand||'';$('pcSeries').value=p.series||'';$('pcModel').value=p.model||'';
+ $('pcQuick').value=pcLabel(p);$('pcMessage').textContent='';
+ suggestPC();composePC()
+}
+$('partKind').onchange=composePC;
+$('pcQuick').onchange=()=>fillPC(allPCs.find(p=>pcLabel(p)===$('pcQuick').value));
+$('resetPC').onclick=()=>fillPC();
+for(const id of ['pcBrand','pcSeries','pcModel'])$(id).oninput=()=>{
+ $('pcQuick').value='';
+ if(id==='pcBrand')$('pcSeries').value='';
+ if(id!=='pcModel')$('pcModel').value='';
+ suggestPC();composePC()
+};
+function pcBtn(label,fn){const b=button(label,fn);b.type='button';return b}
+function savedModels(){
+ $('pcList').replaceChildren(...(myPCs.length?myPCs.map(p=>{
+ const row=node('div','');row.className='needItem';
+ row.append(node('strong',pcLabel(p)),pcBtn('Utiliser',()=>fillPC(p)),pcBtn('Modifier',()=>{fillPC(p,true);$('pcBrand').focus()}),pcBtn('Retirer',async()=>{
+ if(!confirm('Retirer « '+pcLabel(p)+' » de vos modèles enregistrés ?'))return;
+ try{
+ const {error}=await db.from('admin_pc_models').delete().eq('id',p.id).select('id').single();
+ if(error)throw error;
+ if(editPC===p.id)fillPC();
+ await loadModels()
+ }catch{$('pcMessage').textContent='Retrait impossible. Réessayez.'}
+ }));return row
+ }):[node('p','Aucun modèle enregistré.')]))
+}
+async function loadModels(){
+ const req=++pcRequest;
+ try{
+ const {data,error}=await db.from('admin_pc_models').select('id,brand,series,model').order('brand');
+ if(req!==pcRequest||!watchingAdmin)return;
+ if(error)throw error;
+ myPCs=data;savedModels();updatePCs()
+ }catch{if(req===pcRequest)$('pcMessage').textContent='Modèles personnels indisponibles. Les recherches restent accessibles.'}
+}
+$('savePC').onclick=async()=>{
+ const fields=pcValues();
+ if(!fields.brand||!(fields.series||fields.model)){$('pcMessage').textContent='Indiquez une marque et une série ou une référence.';return}
+ $('savePC').disabled=true;
+ try{
+ const table=db.from('admin_pc_models');
+ const {error}=await (editPC?table.update(fields).eq('id',editPC):table.insert(fields)).select('id').single();
+ if(error)throw error;
+ await loadModels();fillPC(fields);$('pcMessage').textContent='Modèle enregistré. Cliquez sur Ajouter pour surveiller la pièce.'
+ }catch(err){$('pcMessage').textContent=err.code==='23505'?'Modèle déjà enregistré.':'Enregistrement impossible. Réessayez.'}
+ finally{$('savePC').disabled=false}
+};
+
 function findNeeds(needs,parts,cats,owner){
  const hits=new Map(),byNeed=new Map();
  const terms=needs.map(n=>[n,n.query.split(/[\s,،;]+/).map(keyPart).filter(Boolean)]);
@@ -160,12 +267,13 @@ function displayNeeds(needs,hits,counts){
 $('adminNeedForm').onsubmit=async e=>{
  e.preventDefault();
  const q=correctPartName($('adminNeedInput').value.trim().replace(/\s+/g,' '));
+ if(q.length>150){$('adminNeedNote').textContent='Limitez la recherche à 150 caractères.';return}
  if(q.length<2||!(/[\p{L}\p{N}]/u.test(q))){$('adminNeedNote').textContent='Précisez la pièce recherchée.';return}
  $('adminNeedSave').disabled=true;
  try{
   const {error}=await db.from('seller_needs').insert({query:q});
   if(error)throw error;
-  $('adminNeedInput').value='';$('adminNeedNote').textContent='Recherche enregistrée. Les disponibilités sont vérifiées toutes les 20 secondes.';
+  $('partKind').value='';fillPC();$('adminNeedInput').value='';$('adminNeedNote').textContent='Recherche enregistrée. Les disponibilités sont vérifiées toutes les 20 secondes.';
   await syncAdminWatch(true)
  }catch(err){$('adminNeedNote').textContent=err.code==='23505'?'Ce besoin est déjà enregistré.':'Ajout impossible. Réessayez.'}
  finally{$('adminNeedSave').disabled=false}
@@ -184,14 +292,14 @@ async function syncAdminWatch(force=false,initial=null){
  const data=[...(initial||lists.map(x=>x.data)),mine.data||[]];
  $('watchFailure').textContent=mine.error?'Mes besoins sont indisponibles. Actualisez la page.':'';
  const key=JSON.stringify(data);
- if(key!==lastAdminData||force){adminCache=data;adminAlerts(...data);lastAdminData=key}
+ if(key!==lastAdminData||force){adminCache=data;updatePCs();adminAlerts(...data);lastAdminData=key}
  }catch{if(epoch===watchEpoch)$('watchFailure').textContent='Disponibilités non actualisées. Réessayez.'}
  finally{if(epoch===watchEpoch)watchPending=false}
 }
 function clearAdminWatch(){
  ++watchEpoch;watchingAdmin=null;watchPending=false;lastAdminData='';adminCache=null;selectedNeed=null;matchCount.textContent='';
  for(const key of ['alerts','adminNeedRows','adminNeedNote','watchFailure'])$(key).replaceChildren();
- $('adminNeedForm').reset()
+ $('adminNeedForm').reset();++pcRequest;myPCs=[];savedModels();updatePCs();fillPC()
 }
 setInterval(()=>{if(!document.hidden)syncAdminWatch()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAdminWatch()});
@@ -294,6 +402,6 @@ async function publish(e){e.preventDefault();const f=Object.fromEntries(new Form
  const link=node('a','Voir la boutique');link.href=shop;link.target='_blank';link.rel='noopener';
  const del=button('Supprimer définitivement',()=>deleteSeller(u,del));del.style.background='#a52630';
  d.append(node('br',''),link,button('Copier le lien public',e=>copyLink(shop,e.currentTarget)),del);
- d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications',ne?'—':(n||[]).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
+ d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications',ne?'—':(n||[]).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
 if(db)load().catch(()=>report({message:'Chargement impossible. Actualisez la page.'}));
 else report({message:'Service de connexion indisponible. Actualisez la page ou vérifiez votre connexion.'});</script></html>
