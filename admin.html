@@ -105,7 +105,8 @@ const alertDates=new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Algiers',date
 let watchingAdmin=null,watchEpoch=0,watchPending=false,lastAdminData='',selectedNeed=null,adminCache=null;
 const matchCount=node('span','');matchCount.className='needCount';matchCount.setAttribute('aria-live','polite');
 document.querySelector('#menu [data-panel="alertsPanel"]').append(matchCount);
-function keyPart(s){return pcKey(String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''))}
+function correctPartName(s){return s.replace(/\b(?:calavier|clavieer|clavvier|clavire|clavie)(s?)\b/gi,(_,suffix)=>'Clavier'+suffix.toLowerCase())}
+function keyPart(s){return pcKey(correctPartName(String(s||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,''))}
 function findNeeds(needs,parts,cats,owner){
  const hits=new Map(),byNeed=new Map();
  const terms=needs.map(n=>[n,n.query.split(/[\s,،;]+/).map(keyPart).filter(Boolean)]);
@@ -158,7 +159,7 @@ function displayNeeds(needs,hits,counts){
 }
 $('adminNeedForm').onsubmit=async e=>{
  e.preventDefault();
- const q=$('adminNeedInput').value.trim().replace(/\s+/g,' ');
+ const q=correctPartName($('adminNeedInput').value.trim().replace(/\s+/g,' '));
  if(q.length<2||!(/[\p{L}\p{N}]/u.test(q))){$('adminNeedNote').textContent='Précisez la pièce recherchée.';return}
  $('adminNeedSave').disabled=true;
  try{
