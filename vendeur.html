@@ -39,13 +39,13 @@
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
 <textarea hidden id="pcRefs" name="compatible_pcs"></textarea>
-<div id="refNotice" role="status"></div><div id="pcPreview" aria-live="polite"></div></div><label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
+<div id="displayResult" aria-live="polite"></div><div id="refNotice" role="status"></div><div id="pcPreview" aria-live="polite"></div></div><label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
 <label>Photo de la pièce<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
 <label>Ou lien de la photo<input type="url" id="url" placeholder="https://…"></label>
 <img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
 const sessionKey='it-market-vendeur-remember';
 let db=null, persistentClient=null, temporaryClient=null, leaving=false;
@@ -84,7 +84,7 @@ function pcBadges(refs){
  const group=node('div','');group.className='pcBadges';
  if(refs?.length){
  group.append(node('small','PC compatibles ('+refs.length+')'));
- for(const ref of refs)group.append(node('span',knownRef(ref)?.label||ref+' · à vérifier'))
+ for(const ref of refs)group.append(window.pcDisplay?.card(ref)||node('span',knownRef(ref)?.label||ref+' · à vérifier'))
  }
  return group
 }
@@ -103,6 +103,7 @@ const refKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const knownRef=s=>checkedPCs.find(p=>refKey(p.label)===refKey(s));
 const pcKind=()=>({'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse'})[$('category').selectedOptions[0]?.textContent];
 function refOptions(){
+ window.pcDisplay?.lookup($('refSearch').value,$('displayResult'));
  const words=refKey($('refSearch').value).split(' ');
  const found=checkedPCs.filter(p=>words.every(w=>refKey(p.label).includes(w)));
  $('chooseRef').replaceChildren(new Option(found.length?'Choisir un modèle ('+found.length+')':'Aucun modèle trouvé',''),...found.map(p=>new Option(p.label,p.label)));
@@ -123,7 +124,7 @@ function previewPCs(){
  const del=node('button',(knownRef(ref)?.label||ref+' · à vérifier')+' ×');
  del.type='button';del.setAttribute('aria-label','Retirer '+ref);
  del.onclick=()=>{const remaining=refs.filter(v=>v!==ref);const title=$('pcRefs').form.elements.namedItem('name');if(title.value===title.dataset.auto){title.value=remaining.length&&pcKind()?pcKind()+' '+remaining[0]:'';title.dataset.auto=title.value}$('pcRefs').value=remaining.join('\n');previewPCs();refOptions()};
- box.append(del)
+ box.append(del);if(window.pcDisplay)box.append(window.pcDisplay.card(ref,refs.length===1))
  }
 }
 $('category').addEventListener('change',()=>{const title=$('pcRefs').form.elements.namedItem('name');if(title.value===title.dataset.auto){const first=splitPCs($('pcRefs').value)[0];title.value=first&&pcKind()?pcKind()+' '+first:'';title.dataset.auto=title.value}});
@@ -377,11 +378,13 @@ function renderNeed(){
  if(exact.length===1){
   const p=exact[0];needChoice=p.label;
   card.append(node('h3',part+' · '+p.label),node('div','Marque · '+p.brand),node('div','Série · '+p.series),node('div','Référence · '+p.model));
+  if(window.pcDisplay)card.append(window.pcDisplay.card(p.label,true));else{
   const host=({dell:'dell.com',hp:'hp.com',lenovo:'lenovo.com',acer:'acer.com'})[refKey(p.brand)];
   if(host){
    const link=node('a','Rechercher la fiche technique du constructeur ↗');
    link.href='https://www.google.com/search?q='+encodeURIComponent('site:'+host+' "'+p.label+'" specifications');
    link.target='_blank';link.rel='noopener noreferrer';card.append(link)
+  }
   }
   $('needActions').hidden=false;return
  }
