@@ -13,10 +13,10 @@
 #needOptions small{font-size:12px;color:#315e86;background:#eff5fb;padding:3px 6px;border-radius:6px}
 #needOptions p{padding:10px;margin:0;color:#53637a}
 #noticeTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#noticeTabs button,#needs button{overflow-wrap:anywhere;max-width:100%}#noticeTabs [aria-pressed=true]{background:#17243b;color:white}#alerts .match{color:#116346;font-weight:700}#alerts img{width:76px;height:68px;object-fit:contain;border-radius:9px;background:white;float:right;margin:0 0 8px 8px}#alerts article{display:flow-root}#alerts h3{margin:6px 0}#alerts .row{clear:both}#noticePanel{scroll-margin-top:12px}#bellCount:not(:empty){background:#ffad59;color:#17243b;border-radius:20px;padding:2px 7px}
-</style>
+#login .rememberRow{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:15px;font-weight:600;margin:14px 0 4px;color:#17243b}#login #remember{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#17243b}#login .privateDevice{display:block;color:#526276;font-size:13px;margin:0 0 16px}</style>
 <header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
-<form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button id="enter" disabled class="primary">Se connecter</button></form>
+<form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button id="enter" disabled class="primary">Se connecter</button></form>
 <div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="bell" aria-controls="noticePanel">Notifications <span id="bellCount"></span></button> <button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
 <div id="stats"></div><div class="watchGrid">
 <section><h2>Mes besoins</h2>
@@ -46,7 +46,39 @@
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-',{auth:{persistSession:false,detectSessionInUrl:false,storageKey:'it-market-vendeur'}});const $=id=>document.getElementById(id);
+
+const sessionKey='it-market-vendeur-remember';
+let db=null, persistentClient=null, temporaryClient=null, leaving=false;
+function savedLogin(){
+ try{return Boolean(localStorage.getItem(sessionKey))}catch{return false}
+}
+function clearRemembered(){
+ try{localStorage.removeItem(sessionKey)}catch{}
+}
+function sessionClient(remember){
+ if(remember&&persistentClient)return persistentClient;
+ if(!remember&&temporaryClient)return temporaryClient;
+ const client=window.supabase.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-',{auth:{
+  persistSession:remember,detectSessionInUrl:false,
+  storageKey:remember?sessionKey:sessionKey+'-temporary'
+ }});
+ client.auth.onAuthStateChange((event,session)=>{
+  if(client!==db||leaving||$('member').hidden)return;
+  if(!session||(owner&&session.user.id!==owner)){
+   $('member').hidden=true;
+   location.reload()
+  }
+ });
+ if(remember)persistentClient=client;else temporaryClient=client;
+ return client
+}
+async function endLogin(){
+ leaving=true;
+ $('member').hidden=true;
+ try{await db.auth.signOut({scope:'local'})}
+ finally{if(db===persistentClient)clearRemembered();location.reload()}
+}
+const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
 function pcBadges(refs){
  const group=node('div','');group.className='pcBadges';
@@ -425,7 +457,7 @@ async function load(){
  $('login').hidden=!!user;if(!user)throw Error();
  owner=user.id;
  const p=await result(db.from('profiles').select('active,display_name').eq('id',owner).maybeSingle());
- if(!p?.active){owner=null;await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
+ if(!p?.active){owner=null;if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
  await getPCs();$('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
  const cats=await result(db.from('categories').select('id,name').order('name'));
  $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
@@ -444,20 +476,34 @@ window.addEventListener('pagehide',lock);
 window.addEventListener('pageshow',e=>{if(e.persisted){lock();location.reload()}});
 $('exit').onclick=async()=>{
  lock();$('enter').disabled=true;
- try{await db.auth.signOut({scope:'local'})}finally{location.reload()}
+ await endLogin()
 };
 $('login').onsubmit=async e=>{
  e.preventDefault();
- if(!db||$('enter').disabled)return;
+ if(!window.supabase||$('enter').disabled)return;
  $('enter').disabled=true;msg('Connexion en cours…');
  try{
+  db=sessionClient($('remember').checked);
   await result(db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target))));
+  if(db===temporaryClient)clearRemembered();
   e.target.reset();msg('');await load()
  }catch{owner=null;lock();msg('Connexion impossible. Vérifiez vos identifiants et le réseau.')}
  finally{$('enter').disabled=false}
 };
-if(db){
- db.auth.onAuthStateChange((event,session)=>{if(owner&&owner!==session?.user?.id){lock();location.reload()}});
- $('enter').disabled=false
-}else msg('Service indisponible. Actualisez la page.');
+
+async function restoreLogin(){
+ if(!window.supabase){$('status').textContent='Service indisponible. Actualisez la page.';return}
+ const button=$('login').querySelector('button');
+ button.disabled=true;
+ try{
+  if(savedLogin()){
+   db=sessionClient(true);
+   await load()
+  }else $('login').hidden=false
+ }catch{
+  $('member').hidden=true;$('login').hidden=false;
+  $('status').textContent='Session indisponible. Reconnectez-vous ou actualisez la page.'
+ }finally{button.disabled=false}
+}
+restoreLogin();
 </script></html>
