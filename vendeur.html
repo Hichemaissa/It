@@ -12,11 +12,12 @@
 #needOptions [role=option]:hover,#needOptions [aria-selected=true]{background:#eaf4ff;color:#074b91}
 #needOptions small{font-size:12px;color:#315e86;background:#eff5fb;padding:3px 6px;border-radius:6px}
 #needOptions p{padding:10px;margin:0;color:#53637a}
+#noticeTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#noticeTabs button,#needs button{overflow-wrap:anywhere;max-width:100%}#noticeTabs [aria-pressed=true]{background:#17243b;color:white}#alerts .match{color:#116346;font-weight:700}#alerts img{width:76px;height:68px;object-fit:contain;border-radius:9px;background:white;float:right;margin:0 0 8px 8px}#alerts article{display:flow-root}#alerts h3{margin:6px 0}#alerts .row{clear:both}#noticePanel{scroll-margin-top:12px}#bellCount:not(:empty){background:#ffad59;color:#17243b;border-radius:20px;padding:2px 7px}
 </style>
 <header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
 <form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button id="enter" disabled class="primary">Se connecter</button></form>
-<div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
+<div id="member" hidden><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button id="bell" aria-controls="noticePanel">Notifications <span id="bellCount"></span></button> <button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
 <div id="stats"></div><div class="watchGrid">
 <section><h2>Mes besoins</h2>
 <form id="needForm"><label>Type de pièce<select id="needPart"><option>Clavier</option><option>Carcasse</option><option>Dalle</option></select></label>
@@ -27,8 +28,9 @@
 
 
 <p id="needStatus" role="status"></p><div id="needs"></div></section>
-<section><div class="row"><h2>Notifications <span id="unread" aria-live="polite"></span></h2><button id="refreshNeeds">Actualiser</button></div>
-<small>Disponibilités · Heure d’Alger</small><p id="watchError" role="status"></p><div id="alerts"></div></section></div><section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div></main>
+<section id="noticePanel" tabindex="-1"><div class="row"><h2>Notifications <span id="unread" aria-live="polite"></span></h2><button id="refreshNeeds">Actualiser</button></div>
+<small>Publications des autres boutiques · Heure d’Alger</small>
+<div id="noticeTabs"><button id="allPosts" aria-pressed="true">Toutes</button><button id="myPosts" aria-pressed="false">Mes besoins</button><button id="myAlerts" aria-pressed="false">Mes alertes</button></div><p id="watchError" role="status"></p><div id="alerts"></div></section></div><section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div></main>
 <dialog id="modal"><form id="editor"><h2 id="title"></h2>
 <label>Nom de la pièce<input name="name" required maxlength="150"></label><label>Catégorie<select required name="category_id" id="category"></select></label>
 <div class="pair"><label>Prix (DA)<input type="number" name="price" required min="0" step=".01"></label><label>Stock<input name="stock" type="number" min="0" required value="1"></label></div>
@@ -145,7 +147,7 @@ const editor=$('editor'),modal=$('modal'),msg=t=>$('status').textContent=t;
 async function result(q){const r=await q;if(r.error)throw r.error;return r.data}
 function act(t,fn){const b=node('button',t);b.onclick=fn;return b}
 function draw(){
- watcher.disconnect();
+ watcher.disconnect();for(const img of $('alerts').querySelectorAll('img:not([src])'))watcher.observe(img);
  const s=$('stats');s.replaceChildren();
  for(const [label,count] of [['Pièces',items.length],['En ligne',items.filter(x=>x.published).length],['En rupture',items.filter(x=>!x.stock).length]]){
  const tile=node('div',label);tile.className='tile';tile.append(node('strong',count));s.append(tile)}
@@ -217,21 +219,77 @@ function watchAction(label,run){
  b.onclick=async()=>{b.disabled=true;try{await run()}catch{$('watchError').textContent='Action impossible. Réessayez.'}finally{b.disabled=false}};
  return b
 }
-function needRow(n){
+function correctPartName(s){return s.replace(/\b(?:calavier|clavieer|clavvier|clavire|clavie)(s?)\b/gi,(_,suffix)=>'Clavier'+suffix.toLowerCase())}
+function keyPart(s){return pcKey(correctPartName(String(s||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(?:carcasse|coque|chassis|carcasa)s?\b/gi,'coque').replace(/\b(?:batteries?|battery)\b/gi,'batterie').replace(/\b(?:clavier|keyboard)s?\b/gi,'clavier'))}
+function findNeeds(needs,parts,cats,owner){
+ const hits=new Map(),byNeed=new Map();
+ const terms=needs.map(n=>[n,n.query.split(/[\s,،;]+/).map(keyPart).filter(Boolean)]);
+ for(const p of parts){
+  if(!p.published||!(p.stock>0)||p.owner_id===owner)continue;
+  const base=[p.name,cats.get(p.category_id)?.name,p.description].map(keyPart);
+  const refs=(p.compatible_pcs||[]).map(keyPart);
+  for(const [n,words] of terms){
+   if(!words.length)continue;
+   const rest=words.filter(w=>!base.some(b=>b.includes(w)));
+   if(rest.length&&!refs.some(r=>rest.every(w=>r.includes(w))))continue;
+   if(!hits.has(p.id))hits.set(p.id,[]);
+   hits.get(p.id).push(n);
+   byNeed.set(n.id,(byNeed.get(n.id)||0)+1)
+  }
+ }
+ return {hits,byNeed}
+}
+
+let noticeData=null,noticeMode='all',needId=null;
+function openNotices(mode,id=null){
+ noticeMode=mode;needId=id;renderNotices();
+ $('alerts').scrollTop=0;$('noticePanel').focus()
+}
+$('bell').onclick=()=>openNotices('all');
+$('allPosts').onclick=()=>openNotices('all');
+$('myPosts').onclick=()=>openNotices('needs');
+$('myAlerts').onclick=()=>openNotices('alerts');
+function renderNotices(){
+ if(!noticeData)return;
+ const {needs,alerts,posts,cats}=noticeData;
+ const {hits,byNeed}=findNeeds(needs,posts,cats,owner);
+ const chosen=needs.find(n=>n.id===needId);
+ if(!chosen)needId=null;
+ const count=alerts.filter(a=>!a.seen).length;
+ $('unread').textContent=count?String(count):'';
+ $('bellCount').textContent=hits.size?String(hits.size):'';
+ $('bell').title=hits.size+' pièces disponibles pour mes besoins';
+ document.title=(count?'('+count+') ':'')+'Ma boutique • IT Market DZ';
+ $('myPosts').textContent=(chosen?chosen.query:'Mes besoins')+' ('+(chosen?byNeed.get(needId)||0:hits.size)+')';
+ $('myAlerts').textContent='Mes alertes'+(count?' ('+count+' non lues)':'');
+ for(const [id,mode] of [['allPosts','all'],['myPosts','needs'],['myAlerts','alerts']])$(id).setAttribute('aria-pressed',String(noticeMode===mode));
+ $('needs').replaceChildren(...(needs.length?needs.map(n=>needRow(n,byNeed.get(n.id)||0)):[node('small','Aucune recherche enregistrée.')]));
+ const unseen=new Map(alerts.filter(a=>a.products&&!a.seen).map(a=>[a.products.id,a]));
+ const cards=noticeMode==='alerts'?alerts.map(a=>alertRow(a)):posts
+ .filter(p=>noticeMode==='all'||hits.get(p.id)?.some(n=>!chosen||n.id===needId))
+ .sort((a,b)=>Number(hits.has(b.id))-Number(hits.has(a.id)))
+ .map(p=>alertRow({...unseen.get(p.id),products:p,seen:!unseen.has(p.id),alerted_at:unseen.get(p.id)?.alerted_at||p.created_at},hits.get(p.id)||[]));
+ for(const img of $('alerts').querySelectorAll('img'))watcher.unobserve(img);
+ $('alerts').replaceChildren(...(cards.length?cards:[node('p',noticeMode==='needs'?'Aucune pièce recherchée disponible pour le moment.':'Aucune notification pour le moment.')]))
+}
+function needRow(n,count){
  const el=node('div','');el.className='row watchItem';
- el.append(node('strong',n.query+(checkNeed(n.query)?'':' · à vérifier')),watchAction('Retirer',async()=>{
+ el.append(act(n.query+' ('+count+')',()=>openNotices('needs',n.id)),watchAction('Retirer',async()=>{
  if(!confirm('Retirer « '+n.query+' » et ses notifications ?'))return;
  await result(db.from('seller_needs').delete().eq('id',n.id).select('id').single());await syncWatch()
  }));return el
 }
-function alertRow(a){
- const el=node('div',''),p=a.products,available=p&&p.stock>0;
+function alertRow(a,matches=null){
+ const el=node('article',''),p=a.products,available=p&&p.stock>0;
  el.className='watchItem'+(a.seen?'':' fresh');
- el.append(node('small',(a.seen?'':'NOUVEAU · ')+a.seller_needs.query),
+ if(p?.id)thumbnail(el,p);
+ if(matches?.length){const badge=node('div','✓ Disponible · '+matches.map(n=>n.query).join(' • '));badge.className='match';el.append(badge)}
+ el.append(node('small',matches?(a.seen?'Pièce publiée':'NOUVEAU · Alerte'):(a.seen?'':'NOUVEAU · ')+a.seller_needs.query),
  node('h3',p?p.name:'Annonce indisponible'));
  const t=node('time',elapsed(a.alerted_at)+' · '+algerTime.format(new Date(a.alerted_at)));t.dateTime=a.alerted_at;el.append(t);
  const actions=node('div','');actions.className='row';
  if(p){
+ el.append(node('strong',noticeData.cats.get(p.category_id)?.name||'Catégorie non renseignée'));
  el.append(node('p',(available?'En stock ('+p.stock+')':'Rupture de stock')+' · '+Number(p.price).toLocaleString('fr-DZ')+' DA'),pcBadges(p.compatible_pcs));
  if(p.description)el.append(node('p',p.description));
  const link=node('a','Voir la boutique ↗');link.href='./?vendeur='+encodeURIComponent(p.owner_id);link.target='_blank';link.rel='noopener';actions.append(link)
@@ -245,19 +303,20 @@ async function syncWatch(){
  if(!owner||$('member').hidden)return;
  const version=++watchVersion;watchBusy=true;
  try{
- const [needs,alerts]=await Promise.all([
- result(db.from('seller_needs').select('id,query').order('created_at',{ascending:false})),
- result(db.from('part_alerts').select('id,alerted_at,seen,seller_needs!inner(query),products(name,owner_id,stock,price,description,compatible_pcs)').order('alerted_at',{ascending:false}))
+ const [needs,alerts,publicRows,catRows]=await Promise.all([
+
+ result(db.from('seller_needs').select('id,query').eq('owner_id',owner).order('created_at',{ascending:false})),
+ result(db.from('part_alerts').select('id,alerted_at,seen,seller_needs!inner(query,owner_id),products(id,category_id,published,name,owner_id,stock,price,description,compatible_pcs)').eq('seller_needs.owner_id',owner).order('alerted_at',{ascending:false})),
+ result(db.from('products').select('id,category_id,published,name,owner_id,stock,price,description,compatible_pcs,created_at').eq('published',true).neq('owner_id',owner).order('created_at',{ascending:false})),
+ result(db.from('categories').select('id,name').order('id'))
  ]);
  if(version!==watchVersion)return;
  $('watchError').textContent='';
- const key=JSON.stringify([needs,alerts,alerts.map(a=>elapsed(a.alerted_at))]);
- if(key===lastWatch)return;
- const count=alerts.filter(a=>!a.seen).length;
- $('unread').textContent=count?String(count):'';
- document.title=(count?'('+count+') ':'')+'Ma boutique • IT Market DZ';
- $('needs').replaceChildren(...(needs.length?needs.map(needRow):[node('small','Aucune recherche enregistrée.')]));
- $('alerts').replaceChildren(...(alerts.length?alerts.map(alertRow):[node('p','Aucune notification pour le moment.')]));
+ const posts=publicRows.filter(p=>p.published&&p.owner_id!==owner);
+ const key=JSON.stringify([needs,alerts,posts,catRows]);
+ if(key===lastWatch){for(const t of $('alerts').querySelectorAll('time'))t.textContent=elapsed(t.dateTime)+' · '+algerTime.format(new Date(t.dateTime));return;}
+ noticeData={needs,alerts:alerts.map(a=>a.products?.published?a:{...a,products:null}),posts,cats:new Map(catRows.map(c=>[c.id,c]))};
+ renderNotices();
  lastWatch=key
  }catch{if(version===watchVersion)$('watchError').textContent='Actualisation impossible. Réessayez.'}
  finally{if(version===watchVersion)watchBusy=false}
@@ -356,6 +415,7 @@ function startWatch(){
  watchTimer=setInterval(()=>{if(!document.hidden&&!watchBusy)syncWatch()},20000)
 }
 function stopWatch(){
+ noticeData=null;noticeMode='all';needId=null;$('bellCount').textContent='';$('myPosts').textContent='Mes besoins';$('myAlerts').textContent='Mes alertes';
  clearInterval(watchTimer);watchVersion++;lastWatch='';watchBusy=false;
  for(const id of ['alerts','needs','unread','watchError','needStatus'])$(id).replaceChildren();
  $('needForm').reset();renderNeed();document.title='Ma boutique • IT Market DZ'
