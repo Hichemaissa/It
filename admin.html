@@ -9,7 +9,18 @@
 #needOptions [role=option]:hover,#needOptions [aria-selected=true]{background:#eaf4ff;color:#074b91}
 #needOptions small{font-size:12px;color:#315e86;background:#eff5fb;padding:3px 6px;border-radius:6px}
 #needOptions p{padding:10px;margin:0;color:#53637a}
-#login .rememberRow{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:15px;font-weight:600;margin:14px 0 4px;color:#17243b}#login #remember{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#17243b}#login .privateDevice{display:block;color:#526276;font-size:13px;margin:0 0 16px}</style><header><strong>IT Market DZ</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
+#login .rememberRow{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:15px;font-weight:600;margin:14px 0 4px;color:#17243b}#login #remember{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#17243b}#login .privateDevice{display:block;color:#526276;font-size:13px;margin:0 0 16px}
+#catForm{align-items:center}
+#catName{flex:1 1 240px;min-width:0}
+.catMedia{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;padding:14px;box-sizing:border-box;border:1px solid #dce3ec;border-radius:15px;background:#f7f9fc}
+.catMedia>div{flex:1 1 210px;min-width:0}
+.catMedia input,.catMedia select{display:block;max-width:100%;width:100%;box-sizing:border-box;margin:6px 0}
+.catFrame{display:flex;align-items:center;justify-content:center;background:white;overflow:hidden;border:1px solid #dce3ec;border-radius:12px;width:78px;height:68px;flex:none}
+#catPreview{width:144px;height:126px;max-width:100%;text-align:center;font-size:13px}
+.catFrame img,#categoryList .catFrame img{display:block;object-fit:contain;width:100%;height:100%;max-width:100%;max-height:100%;margin:0}
+#categoryList .entry>div:first-child{display:flex;align-items:center;gap:12px;min-width:0}#categoryList .entry small{display:block}
+#catImageNote{display:block;color:#475569}#catCancel[hidden]{display:none}
+</style><header><strong>IT Market DZ</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
@@ -47,8 +58,15 @@
 <button type="button" id="confirmPC">Valider et ajouter au catalogue</button></details><details id="savedPC"><summary>Mes modèles enregistrés</summary><small>Les changements de modèle ne modifient pas vos besoins déjà enregistrés.</small><div id="pcList"></div></details>
 </details></form>
 <p id="adminNeedNote" role="status"></p><div id="adminNeedRows"></div></section><section id="alertsPanel" hidden><div class="noticeHead"><h2>Notifications</h2><button type="button" id="refreshAlerts">Actualiser</button></div><small>Informations actuelles des pièces · Heure d’Alger</small><div class="needTools"><button id="allNotices">Toutes les notifications</button><button id="onlyNeeds">Mes besoins</button></div><div id="alerts"></div></section><section id="categoriesPanel" hidden><h2>Catégories</h2>
-<form id="catForm" class="toolbar"><input id="catName" required aria-label="Nom de catégorie" placeholder="Nouvelle catégorie"><button id="catSave">Ajouter</button><button type="button" id="catCancel" hidden>Annuler</button></form>
-<p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<form id="catForm" class="toolbar"><input id="catName" required aria-label="Nom de catégorie" placeholder="Nouvelle catégorie"><div class="catMedia">
+<span class="catFrame" id="catPreview"></span><div>
+<label for="catFile">Photo de la catégorie</label>
+<input type="file" id="catFile" accept="image/jpeg,image/png,image/webp">
+<small id="catImageNote" role="status"></small>
+<label for="catPreset">Illustration par défaut</label><select id="catPreset"></select>
+<button type="button" id="catReset">Restaurer l’image par défaut</button></div></div>
+<button id="catSave">Ajouter</button><button type="button" id="catCancel" hidden>Annuler</button></form>
+<p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="./category-photos.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sessionKey='it-market-admin-remember';
 let db=null, persistentClient=null, temporaryClient=null, leaving=false;
 function savedLogin(){
@@ -560,19 +578,57 @@ async function refreshAlerts(){
 }
 $('refreshAlerts').onclick=refreshAlerts;
 function card(p){const d=node('article','');d.className='card';thumbnail(d,p);d.append(node('h3',p.name),pcBadges(p.compatible_pcs),node('p',p.description||''),node('p',p.price+' DA'),node('p','Stock : '+p.stock));return d}function button(t,fn){const b=node('button',t);b.onclick=fn;return b}async function remove(p){if(confirm('Supprimer ?')){const {error}=await db.from('products').delete().eq('id',p.id);report(error);await load()}}let editing=null,catBusy=false,catRows=[];
+
+let catPhoto=null,photoVersion=0,processingPhoto=false;
+const presets=['Carte mère','Processeur','Mémoire RAM','SSD','Carte graphique','Alimentation','Batterie','Chargeur','Dalle','Clavier','Refroidissement','Coque'];
+$('catPreset').replaceChildren(...presets.map((label,i)=>new Option(label,String(i))));
+function previewCategory(){
+ const image=window.categoryPhoto?.({image_data:catPhoto,image_preset:Number($('catPreset').value)});
+ if(image)image.loading='eager';
+ $('catPreview').replaceChildren(image||'Aperçu');
+ $('catReset').disabled=!catPhoto||catBusy;
+ $('catImageNote').textContent=catPhoto?'Photo personnalisée · image entière':'JPG, PNG ou WebP · 12 Mo maximum · carré recommandé';
+}
+function resetPhoto(){
+ photoVersion++;processingPhoto=false;catPhoto=null;$('catFile').value='';$('catSave').disabled=catBusy;previewCategory()
+}
+$('catReset').onclick=resetPhoto;
+$('catPreset').onchange=resetPhoto;
+$('catFile').onchange=async()=>{
+ const file=$('catFile').files[0];if(!file||catBusy)return;
+ const version=++photoVersion;processingPhoto=true;$('catSave').disabled=true;
+ $('catImageNote').textContent='Préparation de la photo…';
+ const image=new Image(),url=URL.createObjectURL(file);
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error();
+  image.src=url;await image.decode();if(version!==photoVersion)return;
+  const ratio=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  let data=canvas.toDataURL('image/webp',0.86);
+  if(data.length>195000)data=canvas.toDataURL('image/jpeg',0.68);
+  if(data.length>195000||!data.startsWith('data:image/'))throw Error();
+  catPhoto=data;previewCategory()
+ }catch{if(version===photoVersion)$('catImageNote').textContent='Image refusée. Choisissez un JPG, PNG ou WebP de 12 Mo maximum. La photo précédente est conservée.'}
+ finally{URL.revokeObjectURL(url);if(version===photoVersion){processingPhoto=false;$('catSave').disabled=catBusy;$('catFile').value=''}}
+};
 function catEdit(c){
+ $('catPreset').value=String(c?.image_preset??0);resetPhoto();catPhoto=c?.image_data||null;previewCategory();
+
  editing=c;$('catName').value=c?.name||'';$('catCancel').hidden=!c;
  $('catSave').textContent=c?'Enregistrer':'Ajouter';
- if(c)$('catName').focus()
+ if(c){$('catForm').scrollIntoView({block:'center'});$('catName').focus({preventScroll:true})}
 }
-$('catCancel').onclick=()=>catEdit(null);
+$('catCancel').onclick=()=>catEdit(null);previewCategory();
 function catFilter(){
  const query=$('catSearch').value.trim().toLowerCase();
  for(const el of $('categoryList').children)el.hidden=!el.dataset.name.includes(query)
 }
 $('catSearch').oninput=catFilter;
 async function categories(){
- const {data,error}=await db.from('categories').select('id,name,parent_id,sort_order,products(count)').order('sort_order').order('name');
+ const {data,error}=await db.from('categories').select('id,name,parent_id,sort_order,image_data,image_preset,products(count)').order('sort_order').order('name');
  if(error){$('catNote').textContent='Chargement impossible. Actualisez les données.';return}
  catRows=data;
  const previous=$('category').value;
@@ -582,25 +638,28 @@ async function categories(){
  const d=node('div',''),info=node('div',''),actions=node('div','');
  d.className='entry';d.dataset.name=c.name.toLowerCase();
  const total=c.products?.[0]?.count,children=data.filter(x=>x.parent_id===c.id).length;
- info.append(node('strong',c.name),node('small',(total??'—')+' pièce(s)'+(children?' · '+children+' sous-catégorie(s)':'')));
+ const frame=node('span','');frame.className='catFrame';const pic=window.categoryPhoto?.(c);if(pic)frame.append(pic);const caption=node('div','');info.append(frame,caption);
+ caption.append(node('strong',c.name),node('small',(total??'—')+' pièce(s)'+(children?' · '+children+' sous-catégorie(s)':'')));
  const remove=button('Supprimer',()=>{if(!catBusy&&confirm('Supprimer la catégorie vide « '+c.name+' » ?'))catWrite(c,null)});
  remove.disabled=total!==0||children>0;
- actions.append(button('Position',async()=>{if(catBusy)return;const v=prompt('Position (0 = première)',String(c.sort_order));if(v===null||!/^\d+$/.test(v)||Number(v)>2147483647)return;catBusy=true;try{const {data,error}=await db.from('categories').update({sort_order:Number(v)}).eq('id',c.id).select('id').maybeSingle();if(error||!data){$('catNote').textContent=error?.message||'Modification non confirmée';return}await categories()}finally{catBusy=false}}),button('Modifier',()=>{if(!catBusy)catEdit(c)}),remove);d.append(info,actions);return d
+ actions.append(button('Position',async()=>{if(catBusy)return;const v=prompt('Position (0 = première)',String(c.sort_order));if(v===null||!/^\d+$/.test(v)||Number(v)>2147483647)return;catBusy=true;try{const {data,error}=await db.from('categories').update({sort_order:Number(v)}).eq('id',c.id).select('id').maybeSingle();if(error||!data){$('catNote').textContent=error?.message||'Modification non confirmée';return}await categories()}finally{catBusy=false}}),button('Modifier / Photo',()=>{if(!catBusy)catEdit(c)}),remove);d.append(info,actions);return d
  }));catFilter()
 }
 async function catWrite(c,name){
- if(catBusy)return;
+ if(catBusy||processingPhoto)return;
+ for(const id of ['catFile','catName','catPreset','catReset'])$(id).disabled=true;
  catBusy=true;$('catSave').disabled=$('catCancel').disabled=true;
  const note=$('catNote');note.textContent='Enregistrement…';
  try{
  const q=db.from('categories');
- const op=!c?q.insert({name}):(name===null?q.delete():q.update({name})).eq('id',c.id).eq('name',c.name);
+ const fields={name,image_data:catPhoto,image_preset:Number($('catPreset').value)};
+ const op=!c?q.insert(fields):(name===null?q.delete():q.update(fields)).eq('id',c.id).eq('name',c.name);
  const {data,error}=await op.select('id').maybeSingle();
  if(error||!data){note.textContent=error?.code==='23503'?'Catégorie utilisée. Suppression impossible.':error?.code==='23505'?'Ce nom existe déjà.':'Modification non confirmée. Actualisez la liste.';return}
- catEdit(null);$('catSearch').value='';note.textContent=name===null?'Catégorie supprimée.':c?'Catégorie renommée.':'Catégorie ajoutée.';
+ catEdit(null);$('catSearch').value='';note.textContent=name===null?'Catégorie supprimée.':c?'Catégorie mise à jour.':'Catégorie ajoutée.';
  await load()
  }catch{note.textContent='Actualisez la liste pour vérifier le résultat.'}
- finally{catBusy=false;$('catSave').disabled=$('catCancel').disabled=false}
+ finally{catBusy=false;for(const id of ['catFile','catName','catPreset'])$(id).disabled=false;$('catReset').disabled=!catPhoto;$('catSave').disabled=$('catCancel').disabled=false}
 }
 $('catForm').onsubmit=e=>{
  e.preventDefault();const name=$('catName').value.trim();
