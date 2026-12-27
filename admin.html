@@ -9,7 +9,7 @@
 #needOptions [role=option]:hover,#needOptions [aria-selected=true]{background:#eaf4ff;color:#074b91}
 #needOptions small{font-size:12px;color:#315e86;background:#eff5fb;padding:3px 6px;border-radius:6px}
 #needOptions p{padding:10px;margin:0;color:#53637a}
-</style><header><strong>IT Market DZ</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" required placeholder="E-mail"><input name="password" type="password" required placeholder="Mot de passe"><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
+#login .rememberRow{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:15px;font-weight:600;margin:14px 0 4px;color:#17243b}#login #remember{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#17243b}#login .privateDevice{display:block;color:#526276;font-size:13px;margin:0 0 16px}</style><header><strong>IT Market DZ</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
@@ -48,7 +48,39 @@
 </details></form>
 <p id="adminNeedNote" role="status"></p><div id="adminNeedRows"></div></section><section id="alertsPanel" hidden><div class="noticeHead"><h2>Notifications</h2><button type="button" id="refreshAlerts">Actualiser</button></div><small>Informations actuelles des pièces · Heure d’Alger</small><div class="needTools"><button id="allNotices">Toutes les notifications</button><button id="onlyNeeds">Mes besoins</button></div><div id="alerts"></div></section><section id="categoriesPanel" hidden><h2>Catégories</h2>
 <form id="catForm" class="toolbar"><input id="catName" required aria-label="Nom de catégorie" placeholder="Nouvelle catégorie"><button id="catSave">Ajouter</button><button type="button" id="catCancel" hidden>Annuler</button></form>
-<p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-');const $=id=>document.getElementById(id);
+<p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sessionKey='it-market-admin-remember';
+let db=null, persistentClient=null, temporaryClient=null, leaving=false;
+function savedLogin(){
+ try{return Boolean(localStorage.getItem(sessionKey))}catch{return false}
+}
+function clearRemembered(){
+ try{localStorage.removeItem(sessionKey)}catch{}
+}
+function sessionClient(remember){
+ if(remember&&persistentClient)return persistentClient;
+ if(!remember&&temporaryClient)return temporaryClient;
+ const client=window.supabase.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-',{auth:{
+  persistSession:remember,detectSessionInUrl:false,
+  storageKey:remember?sessionKey:sessionKey+'-temporary'
+ }});
+ client.auth.onAuthStateChange((event,session)=>{
+  if(client!==db||leaving||$('member').hidden)return;
+  if(!session||session.user.app_metadata?.role!=='super_admin'){
+   $('member').hidden=true;
+   location.reload()
+  }
+ });
+ if(remember)persistentClient=client;else temporaryClient=client;
+ return client
+}
+async function endLogin(){
+ leaving=true;
+ $('member').hidden=true;
+ try{await db.auth.signOut({scope:'local'})}
+ finally{if(db===persistentClient)clearRemembered();location.reload()}
+}
+const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
 function pcBadges(refs){
  const group=node('div','');group.className='pcBadges';
@@ -186,12 +218,13 @@ function filterUsers(){filter('users',$('searchUsers').value)}function stats(ite
   button.disabled=true;
   try{
     const f=new FormData(form);
+    db=sessionClient($('remember').checked);
     const {error}=await db.auth.signInWithPassword({email:f.get('email').trim(),password:f.get('password')});
     report(error);
-    if(!error)await load();
+    if(!error){if(db===temporaryClient)clearRemembered();await load();}
   }catch{report({message:'Connexion impossible. Réessayez.'})}
   finally{form.elements.namedItem('password').value='';button.disabled=false}
-});async function logout(){clearAdminWatch();formAccount.reset();notice.textContent="";$("newAccount").open=false;await db.auth.signOut();await load()}
+});async function logout(){clearAdminWatch();formAccount.reset();notice.textContent="";$("newAccount").open=false;await endLogin()}
 const validPhoto=s=>/^(https?:\/\/|data:image\/(jpeg|webp|png);base64,)/i.test(s);
 const watcher=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){
  const i=entry.target;watcher.unobserve(i);
@@ -575,11 +608,26 @@ $('catForm').onsubmit=e=>{
  if(catRows.some(c=>c.id!==editing?.id&&c.name.trim().toLowerCase()===name.toLowerCase()))return $('catNote').textContent='Ce nom existe déjà.';
  return catWrite(editing,name)
 };
-async function publish(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.compatible_pcs=splitPCs(f.compatible_pcs);if(!validRefs(f,true))return;f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}async function load(){const {data:{user}}=await db.auth.getUser();const ok=user?.app_metadata?.role==='super_admin';$('member').hidden=!ok;$('login').hidden=!!ok;if(!ok){clearAdminWatch();formAccount.reset();$('users').replaceChildren();if(user){await db.auth.signOut();$('status').textContent='Accès administrateur requis.'}return}await getPCs();await categories();const {data:p,error}=await db.from('products').select('id,name,description,compatible_pcs,stock,price,owner_id,category_id,published,created_at');report(error);$('all').replaceChildren(...(p||[]).map(p=>{const d=card(p);d.append(button('Supprimer',()=>remove(p)));return d}));const {data:u,error:ue}=await db.from('profiles').select('*');$('users').replaceChildren(...(u||[]).map(u=>{const d=node('div',(u.display_name||u.id)+' — '+(u.active?'Actif':'Suspendu'));d.className='entry';if(u.id===user.id){d.append(node('strong',' · Votre compte administrateur'));return d}
+async function publish(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.compatible_pcs=splitPCs(f.compatible_pcs);if(!validRefs(f,true))return;f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}async function load(){const {data:{user}}=await db.auth.getUser();const ok=user?.app_metadata?.role==='super_admin';$('member').hidden=!ok;$('login').hidden=!!ok;if(!ok){clearAdminWatch();formAccount.reset();$('users').replaceChildren();if(user){if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('status').textContent='Accès administrateur requis.'}return}await getPCs();await categories();const {data:p,error}=await db.from('products').select('id,name,description,compatible_pcs,stock,price,owner_id,category_id,published,created_at');report(error);$('all').replaceChildren(...(p||[]).map(p=>{const d=card(p);d.append(button('Supprimer',()=>remove(p)));return d}));const {data:u,error:ue}=await db.from('profiles').select('*');$('users').replaceChildren(...(u||[]).map(u=>{const d=node('div',(u.display_name||u.id)+' — '+(u.active?'Actif':'Suspendu'));d.className='entry';if(u.id===user.id){d.append(node('strong',' · Votre compte administrateur'));return d}
  const shop='./?vendeur='+u.id;
  const link=node('a','Voir la boutique');link.href=shop;link.target='_blank';link.rel='noopener';
  const del=button('Supprimer définitivement',()=>deleteSeller(u,del));del.style.background='#a52630';
  d.append(node('br',''),link,button('Copier le lien public',e=>copyLink(shop,e.currentTarget)),del);
  d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications',ne?'—':(n||[]).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
-if(db)load().catch(()=>report({message:'Chargement impossible. Actualisez la page.'}));
-else report({message:'Service de connexion indisponible. Actualisez la page ou vérifiez votre connexion.'});</script></html>
+window.addEventListener('pageshow',e=>{if(e.persisted){$('member').hidden=true;location.reload()}});
+async function restoreLogin(){
+ if(!window.supabase){$('status').textContent='Service indisponible. Actualisez la page.';return}
+ const button=$('login').querySelector('button');
+ button.disabled=true;
+ try{
+  if(savedLogin()){
+   db=sessionClient(true);
+   await load()
+  }else $('login').hidden=false
+ }catch{
+  $('member').hidden=true;$('login').hidden=false;
+  $('status').textContent='Session indisponible. Reconnectez-vous ou actualisez la page.'
+ }finally{button.disabled=false}
+}
+restoreLogin();
+</script></html>
