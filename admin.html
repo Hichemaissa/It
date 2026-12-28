@@ -184,7 +184,7 @@ function checkNeed(q){
  return name
 }
 const unknownNeed='Référence inconnue ou ambiguë. Sélectionnez la marque, la série et le modèle exacts dans la liste.';
-function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}const tabs=[['overview','Tableau de bord'],['productsPanel','Pièces'],['publishPanel','Nouvelle pièce'],['usersPanel','Utilisateurs'],['categoriesPanel','Catégories'],['adminNeedsPanel','Mes besoins'],['alertsPanel','Notifications']];function showPanel(id){for(const [key] of tabs)$(key).hidden=key!==id;for(const b of $('menu').children)b.classList.toggle('selected',b.dataset.panel===id)}for(const [id,label] of tabs){const b=button(label,()=>{showPanel(id);if(id==='alertsPanel'||id==='adminNeedsPanel')syncAdminWatch(true)});b.dataset.panel=id;$('menu').append(b)}showPanel('overview');function filter(id,query){for(const el of $(id).children)el.hidden=!el.textContent.toLowerCase().includes(query.toLowerCase())}function filterProducts(){filter('all',$('searchProducts').value)}const formAccount=$('accountForm');
+function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}const tabs=[['overview','Tableau de bord'],['productsPanel','Pièces'],['publishPanel','Nouvelle pièce'],['usersPanel','Utilisateurs'],['categoriesPanel','Catégories'],['adminNeedsPanel','Mes besoins'],['alertsPanel','Notifications']];function showPanel(id){for(const [key] of tabs)$(key).hidden=key!==id;for(const b of $('menu').children)b.classList.toggle('selected',b.dataset.panel===id)}for(const [id,label] of tabs){const b=button(label,()=>{showPanel(id);if(id==='alertsPanel')selectedNeed=null;if(id==='alertsPanel'||id==='adminNeedsPanel')syncAdminWatch(true)});b.dataset.panel=id;$('menu').append(b)}showPanel('overview');function filter(id,query){for(const el of $(id).children)el.hidden=!el.textContent.toLowerCase().includes(query.toLowerCase())}function filterProducts(){filter('all',$('searchProducts').value)}const formAccount=$('accountForm');
 const submitAccount=$('createAccount');
 const notice=$('accountStatus');
 formAccount.addEventListener('submit',async event=>{
@@ -524,7 +524,7 @@ async function syncAdminWatch(force=false,initial=null){
  const data=[...(initial||lists.map(x=>x.data)),mine.data||[]];
  $('watchFailure').textContent=mine.error?'Mes besoins sont indisponibles. Actualisez la page.':'';
  const key=JSON.stringify(data);
- if(key!==lastAdminData||force){adminCache=data;updatePCs();adminAlerts(...data);lastAdminData=key}
+ if(key!==lastAdminData||force){adminCache=data;adminAlerts(...data);lastAdminData=key;updatePCs()}const unread=data[0].filter(n=>!n.read&&n.actor_id!==watchingAdmin).length;const tab=$('menu').querySelector('[data-panel="alertsPanel"]');if(tab)tab.textContent='Notifications'+(unread?' ('+unread+')':'');
  }catch{if(epoch===watchEpoch)$('watchFailure').textContent='Disponibilités non actualisées. Réessayez.'}
  finally{if(epoch===watchEpoch)watchPending=false}
 }
@@ -541,10 +541,10 @@ function adminAlerts(rows,products,users,categories,needs=[]){
  const {hits,byNeed}=findNeeds(needs,products||[],cats,watchingAdmin);
  displayNeeds(needs,hits,byNeed);
  const known=new Set(rows.map(n=>n.product_id));
- const notices=rows.slice();
+ const notices=rows.filter(n=>n.actor_id!==watchingAdmin||hits.has(n.product_id));
  for(const id of hits.keys())if(!known.has(id)){const p=parts.get(id);notices.push({product_id:id,actor_id:p.owner_id,created_at:p.created_at,message:p.name})}
  const cards=notices.filter(n=>selectedNeed===null||hits.get(n.product_id)?.some(q=>selectedNeed==='*'||q.id===selectedNeed))
- .sort((a,b)=>Number(hits.has(b.product_id))-Number(hits.has(a.product_id))).map(n=>{
+ .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).map(n=>{
   const p=parts.get(n.product_id),id=n.actor_id||p?.owner_id,u=profiles.get(id);
   const wrap=node('article','');wrap.className='noticePart';
   const matched=hits.get(n.product_id);
@@ -576,7 +576,7 @@ function adminAlerts(rows,products,users,categories,needs=[]){
 }
 async function refreshAlerts(){
  const b=$('refreshAlerts');b.disabled=true;b.textContent='Actualisation…';
- try{await syncAdminWatch(true)}catch{$('alerts').replaceChildren(node('p','Actualisation impossible. Réessayez.'))}
+ try{selectedNeed=null;await syncAdminWatch(true)}catch{$('alerts').replaceChildren(node('p','Actualisation impossible. Réessayez.'))}
  finally{b.disabled=false;b.textContent='Actualiser'}
 }
 $('refreshAlerts').onclick=refreshAlerts;
