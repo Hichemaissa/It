@@ -48,7 +48,7 @@
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
-<textarea hidden id="pcRefs" name="compatible_pcs"></textarea>
+<div style="margin:12px 0"><label for="supplierRef">Référence pièce (catalogue)</label><input id="supplierRef" type="search" placeholder="Ex. E096 ou D525" autocomplete="off"><button id="supplierLookup" type="button">Rechercher compatibilité</button><div id="supplierMatches" aria-live="polite"></div></div><textarea hidden id="pcRefs" name="compatible_pcs"></textarea>
 <div id="displayResult" aria-live="polite"></div><div id="refNotice" role="status"></div><div id="pcPreview" aria-live="polite"></div></div><label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
 <label>Photo de la pièce<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
 <label>Ou lien de la photo<input type="url" id="url" placeholder="https://…"></label>
@@ -594,5 +594,6 @@ async function restoreLogin(){
   $('status').textContent='Session indisponible. Reconnectez-vous ou actualisez la page.'
  }finally{button.disabled=false}
 }
+$('supplierLookup').onclick=async()=>{const box=$('supplierMatches'),term=$('supplierRef').value.trim();box.textContent='';if(term.length<2||!db){box.textContent='Saisissez une référence.';return}box.textContent='Recherche…';try{const {data,error}=await db.rpc('search_supplier_compatibility',{term});if(error)throw error;box.replaceChildren();if(!data.length){box.textContent='Aucune correspondance.';return}for(const p of data){const b=node('button',p.part_name+' · '+p.compatible_pcs.length+' PC');b.type='button';b.onclick=()=>{if(pcKind()!=='Clavier'){box.textContent='Sélectionnez la catégorie Claviers intégrés.';return}const missing=p.compatible_pcs.filter(r=>!knownRef(r));if(missing.length){box.textContent='Catalogue non chargé. Actualisez la page.';return}const title=$('editor').elements.namedItem('name');title.value=p.part_name;title.dataset.auto='';$('pcRefs').value=p.compatible_pcs.join('\n');$('refSearch').value='';previewPCs();refOptions();box.textContent='Compatibilité sélectionnée.'};box.append(b)}}catch{box.textContent='Recherche indisponible.'}};$('supplierRef').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('supplierLookup').click()}});$('editor').addEventListener('reset',()=>{$('supplierMatches').replaceChildren()});
 restoreLogin();
 </script></html>
