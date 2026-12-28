@@ -22,7 +22,7 @@
 <section id="needsPanel" tabindex="-1"><h2>Mes besoins</h2><p>Choisissez une pièce et un modèle de PC pour recevoir les alertes de disponibilité.</p><button id="matches">Voir les pièces disponibles</button>
 <form id="needForm"><label>Type de pièce<select id="needPart"><option>Clavier</option><option>Carcasse</option><option>Dalle</option></select></label>
 <label for="needText">Marque ou référence</label>
-<div id="needFinder"><input id="needText" type="search" placeholder="Rechercher une marque ou un modèle…" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
+<div id="needFinder"><input id="needText" type="search" placeholder="Ex. Dalle, Dell ou Latitude 5400" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
 <div id="needCard" aria-live="polite"></div>
 <div id="needActions" hidden><button class="primary" id="needAdd" type="submit">＋ Ajouter</button></div><details id="pcEditor"><summary>＋ Ajouter une marque ou une référence PC · Gérer les favoris</summary><div class="pcFields">
 
@@ -434,11 +434,15 @@ function fitNeed(){
  menuNeed.style.maxHeight=Math.max(48,Math.min(275,up?above:below))+'px'
 }
 function renderNeed(){
- const input=finder,card=$('needCard'),key=pcKey(input.value.trim()),part=$('needPart').value;
+ const input=finder,card=$('needCard'),raw=input.value.trim();
+ const prefix=raw.match(/^(dalles?|écran|ecran|lcd|دال|شاشة|claviers?|coques?|carcasses?)(?:[\s:,-]+|$)/i);
+ if(prefix)$('needPart').value=/^clav/i.test(prefix[1])?'Clavier':/^(coq|carc)/i.test(prefix[1])?'Carcasse':'Dalle';
+ const query=raw.slice(prefix?.[0].length||0).trim().replace(/^ديل(?=\s|$)/i,'Dell');
+ const key=pcKey(query),part=$('needPart').value;
  hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';
- if(!key)return;
+ if(!key&&document.activeElement!==finder)return;
  const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
- const words=refKey(input.value).split(' ').map(pcKey);
+ const words=refKey(query).split(' ').map(pcKey);
  const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
  const exact=rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
  if(exact.length===1){
@@ -465,13 +469,17 @@ function renderNeed(){
  }
  if(!rows.length)menuNeed.append(node('p',catalog.length?'Aucune référence trouvée. Vérifiez la saisie.':'Catalogue indisponible.'));
  const families=new Set(rows.map(p=>p.brand+' '+p.series));
- if(rows.length>1)for(const family of families){
+ if(key&&rows.length>1)for(const family of families){
   if(pcKey(family)!==key&&pcKey(family).includes(key))option(family,'Série')
  }
  for(const p of rows)option(p.label,part);
  menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
 }
-finder.oninput=$('needPart').onchange=()=>{$('needStatus').textContent='';renderNeed()};
+finder.oninput=()=>{$('needStatus').textContent='';renderNeed()};
+$('needPart').onchange=()=>{
+ finder.value=finder.value.trim().replace(/^(dalles?|écran|ecran|lcd|دال|شاشة|claviers?|coques?|carcasses?)(?:[\s:,-]+|$)/i,'');
+ finder.focus({preventScroll:true});finder.oninput()
+};
 finder.onfocus=renderNeed;
 finder.onclick=()=>{if(menuNeed.hidden)renderNeed()};
 menuNeed.onmousedown=e=>e.preventDefault();
