@@ -343,11 +343,11 @@ html:has(#menu[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){#menu[open]{animation:none}}
 </style><style>.pcBadges{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:9px 0;overflow-wrap:anywhere}.pcBadges:empty{display:none}.pcBadges small{width:100%;font-size:12px;font-weight:700}.pcBadges span{padding:4px 9px;background:#fff1df;color:#773804;font-size:13px;line-height:1.4;border-radius:9px;max-width:100%}</style><style>@media(min-width:1050px){#categories.categories{grid-template-columns:repeat(4,minmax(0,1fr))}}</style></head><body><div class="announcement">Pièces détachées pour PC portables et de bureau en Algérie</div><header class="header"><div class="container header-main"><button type="button" id="categoryToggle" class="category-menu-toggle" aria-label="Catégories" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog"><span class="category-dots" aria-hidden="true">⋮</span></button><a class="brand" href="./"><span class="brandmark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="22" height="16" rx="2"/><path d="M2 25h28M12 21v4m8-4v4"/></svg></span><span class="brand-title">On <span>Peace</span><small class="brand-small">PIÈCES DÉTACHÉES PC</small></span></a><label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="Ex. Clavier Dell Latitude 5400" aria-label="Rechercher"></label></div></header><dialog id="menu" aria-labelledby="menuTitle"><div class="header-category-controls"><div class="drawer-head"><div class="drawer-identity"><span class="brandmark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="22" height="16" rx="2"/><path d="M2 25h28M12 21v4m8-4v4"/></svg></span><span><strong>On <em>Peace</em></strong><small>PIÈCES DÉTACHÉES PC</small></span></div><button type="button" class="drawer-close" id="closeCategories" aria-label="Fermer le menu" autofocus>×</button></div><h3 id="menuTitle">Catégories</h3><div id="side"></div></div></dialog><main class="container"><p id="status" role="status"></p><section class="section"><div class="section-head"><div><span class="eyebrow">PC portables et de bureau</span><h2 id="heading">Pièces détachées PC</h2><p class="section-sub">Choisissez une catégorie ou recherchez la référence de votre pièce.</p></div></div><a href="./" id="back" hidden>Voir toutes les pièces</a><div id="categories" class="categories"></div></section><section id="catalogue" class="section products-wrap"><div class="section-head"><div><span class="eyebrow">Catalogue</span><h2>Pièces disponibles</h2></div></div><nav id="filters" class="filters" aria-label="Catégories"></nav><div id="displayResult" aria-live="polite"></div><div id="resultCount" role="status"></div><div id="feed" class="products-grid" style="margin-top:20px"></div></section></main><footer><div class="container"><div class="brand-title">On <span>Peace</span></div><p class="footer-desc">Pièces détachées pour PC portables et de bureau.</p><div class="foot-bottom">On Peace</div></div></footer><script src="./category-photos.js"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>const db=window.supabase?.createClient('https://krnphzidfnbxvzxnidsp.supabase.co','sb_publishable_9IO4008xN6OQwdMJ5PyAug_VedQj-w-');const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
-function pcBadges(refs){
+function pcBadges(refs,screen){
  const group=node('div','');group.className='pcBadges';
  if(refs?.length){
  group.append(node('small','PC compatibles ('+refs.length+')'));
- for(const ref of refs)group.append(window.pcDisplay?.card(ref)||node('span',ref))
+ for(const ref of refs)group.append(screen&&window.pcDisplay?.card(ref)||node('span',ref))
  }
  return group
 }
@@ -365,7 +365,7 @@ function quantity(n){
  const count=Number(n);
  return count>0?(count===1?'1 pièce disponible':count+' pièces disponibles'):'Rupture de stock'
 }
-function card(p){const d=node('article','');d.className='product';const art=node('div','');art.className='product-art';thumbnail(art,p);const body=node('div','');body.className='product-content';const name=node('h3',p.name);name.className='product-name';const price=node('p',Number(p.price).toLocaleString('fr-DZ')+' DA');price.className='price';body.append(name,pcBadges(p.compatible_pcs),node('p',p.description||''),price,stockLabel(p.stock));d.append(art,body);return d}function button(t,fn){const b=node('button',t);b.onclick=fn;return b}
+function card(p,screen){const d=node('article','');d.className='product';const art=node('div','');art.className='product-art';thumbnail(art,p);const body=node('div','');body.className='product-content';const name=node('h3',p.name);name.className='product-name';const price=node('p',Number(p.price).toLocaleString('fr-DZ')+' DA');price.className='price';body.append(name,pcBadges(p.compatible_pcs,screen),node('p',p.description||''),price,stockLabel(p.stock));d.append(art,body);return d}function button(t,fn){const b=node('button',t);b.onclick=fn;return b}
 const symbols=new Map([["Cartes mères","M3 3h18v18H3z M6 6h7v7H6z M16 6v8m2-8v8M6 17h7"],["Processeurs","M5 5h14v14H5z M9 9h6v6H9z M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"],["Mémoire RAM","M2 6h20v11H2zM5 9v4m4-4v4m6-4v4m4-4v4M4 17v2m4-2v2m8-2v2m4-2v2"],["SSD et disques durs","M5 2h14v20H5zM9 9a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 18h5m3 0h.1"],["Cartes graphiques","M2 4v16m0-14h20v11H2m5 0v2h8v-2M5 11.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0m8 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"],["Alimentations PC","M3 3h18v18H3zM13 6l-5 7h5l-2 5 5-7h-5z"],["Batteries PC portable","M2 7h18v10H2zM22 10v4M6 10v4m4-4v4m4-4v4"],["Chargeurs PC portable","M6 8h12v3a6 6 0 0 1-12 0zM9 3v5m6-5v5m-3 9v5"],["Dalles LCD et LED","M2 5h20v14H2zM6 12l5-4m-1 7 6-5"],["Claviers intégrés","M2 6h20v12H2zM5 10h1m3 0h1m3 0h1m3 0h1M7 14h10"],["Refroidissement","M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 12Q5 1 16 6zM12 12Q23 5 18 16zM12 12Q19 23 8 18zM12 12Q1 19 6 8z"],["Coques et charnières","M3 4h18v14H3zM1 20h22M6 16v4m12-4v4"]]);
 const menuDialog=$('menu'),toggleCategories=$('categoryToggle');
 toggleCategories.onclick=()=>{menuDialog.showModal();toggleCategories.setAttribute('aria-expanded','true');menuDialog.scrollTop=0};
@@ -396,6 +396,7 @@ async function load(){
  ['Écran',/^(dalles?|ecrans?)\b/,'Dalles LCD et LED'],
  ['Coque',/^(coques?|carcasses?)\b/,'Coques et charnières'],
  ['Batterie',/^batteries?\b/,'Batteries PC portable'],
+ ['Chargeur',/^chargeurs?\b/,'Chargeurs PC portable'],
  ['Clavier',/^claviers?\b/,'Claviers intégrés']
  ];
  const names=new Map(),groupOf=new Map();
@@ -412,11 +413,11 @@ function matchesPart(p,category,words){
    return remaining.every(word=>model.includes(word))
  })
 }
- let selected=null;const render=()=>{window.pcDisplay?.lookup($('search').value,$('displayResult'));const term=normalize($('search').value);const words=term.split(/[\s,،;]+/).map(pcKey).filter(Boolean);
- const items=data.filter(p=>groupOf.has(p.category_id)&&(selected===null||groupOf.get(p.category_id)===selected)&&matchesPart(p,names.get(p.category_id),words));
+ let selected=null;const render=()=>{window.pcDisplay?.lookup((selected===0||selected===null&&/^(dalle|écran|ecran|lcd) /i.test($('search').value))?$('search').value:'',$('displayResult'));const term=normalize($('search').value);const words=term.split(/[\s,،;]+/).map(pcKey).filter(Boolean);
+ const items=data.filter(p=>(selected===null||groupOf.get(p.category_id)===selected)&&matchesPart(p,names.get(p.category_id),words));
  $('categories').closest('section').hidden=!!term;
  $('resultCount').textContent=term?items.length+(items.length===1?' résultat':' résultats'):'';
- $('feed').replaceChildren(...items.map(card));if(!items.length)$('feed').append(node('p',term?'Aucune pièce trouvée. Essayez une autre référence.':'Aucune pièce publiée pour le moment.'));};$('search').oninput=render;for(const c of [{id:null,name:'Toutes les pièces'},...publicCats]){
+ $('feed').replaceChildren(...items.map(p=>card(p,groupOf.get(p.category_id)===0)));if(!items.length)$('feed').append(node('p',term?'Aucune pièce trouvée. Essayez une autre référence.':'Aucune pièce publiée pour le moment.'));};$('search').oninput=render;for(const c of [{id:null,name:'Toutes les pièces'},...publicCats]){
  const b=button(c.name,()=>{
  for(const el of $('filters').children)el.setAttribute('aria-pressed',String(el===b));
  for(const el of $('side').children)el.setAttribute('aria-pressed',String(el===side));

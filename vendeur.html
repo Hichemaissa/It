@@ -17,11 +17,11 @@
 body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:32px}header{padding:16px max(3%,calc(50% - 560px));box-shadow:0 2px 10px #10243e12}#sellerHome>.row:first-child{background:#fff;border:1px solid #e0e7ef;border-radius:16px;padding:20px;margin:8px 0 18px;align-items:flex-start}#sellerHome>.row:first-child>div:last-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#sellerHome>.row:first-child small{font-size:11px;letter-spacing:.1em;font-weight:700}#sellerHome>.row:first-child h1{margin:5px 0}#stats{gap:12px;margin:16px 0}#stats .tile{border-radius:12px;padding:16px;box-shadow:0 2px 6px #10243e06}#stats .tile strong{font-variant-numeric:tabular-nums}section,article,form{border-color:#e1e7ef;box-shadow:0 2px 8px #10243e06}button,input,select,textarea{transition:border-color .15s,background-color .15s;min-height:42px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a9c9e6;outline-offset:2px}button:hover{box-shadow:none;border-color:#91aac1;background-color:#f1f5fa}.primary:hover{background:#ffad59}#exit{color:#8b3940}#mine{gap:14px}#mine article{padding:16px}#mine article img{height:180px}#needsPanel,#noticePanel{padding:20px}#needsPanel h2,#noticePanel h2{margin:14px 0 8px}#needCard:not(:empty){border:1px solid #e0e7ef;background:#f7f9fc;padding:16px}#needForm{box-shadow:none}#needOptions{max-width:100%}#editor{padding:22px;box-shadow:none}#editor label{font-size:14px}#editor input,#editor select,#editor textarea{margin-top:7px}#supplierMatches button{display:block;width:100%;text-align:left;margin:6px 0}#alerts,#needs{max-height:none}#status:empty,#watchError:empty{display:none}@media(max-width:740px){main{width:94%}#sellerHome>.row:first-child{padding:15px;gap:16px}#sellerHome>.row:first-child>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}#sellerHome>.row:first-child>div:last-child button{font-size:13px;padding:10px 7px;min-width:0}#stats{gap:8px}#stats .tile{padding:11px 8px}#sellerHome>section.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}#sellerHome>section.row h2,#sellerHome>section.row #search{grid-column:1/-1}#sellerHome>section.row #filter{width:100%!important}#sellerHome>section.row #add{font-size:13px;padding:8px}#needsPanel,#noticePanel{padding:14px}#editor{padding:16px}#mine article img{height:150px}}#bellCount:not(:empty),#unread:not(:empty){display:inline-flex;align-items:center;justify-content:center;background:#d7263d;color:#fff;border-radius:999px;min-width:22px;min-height:22px;padding:2px 8px;box-sizing:border-box;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}#bellCount:empty,#unread:empty{display:none}</style>
 <header><strong><b>On</b> Peace &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
-<form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button id="enter" disabled class="primary">Se connecter</button></form>
+<form hidden id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button id="enter" disabled class="primary">Se connecter</button></form>
 <div id="member" hidden><p id="watchError" role="status"></p><div id="sellerHome"><div class="row"><div><small>TABLEAU DE BORD</small><h1 id="identity"></h1><a id="shop" target="_blank" rel="noopener">Voir ma boutique ↗</a></div><div><button class="primary" id="goNeeds" aria-controls="needsPanel">Mes besoins <span id="matchCount"></span></button> <button id="bell" aria-controls="noticePanel">Notifications <span id="bellCount" aria-live="polite"></span></button> <button id="copy">Copier le lien public</button> <button id="exit">Déconnexion</button></div></div>
 <div id="stats"></div>
 <section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div><div class="watchGrid"><section id="needsPanel" hidden tabindex="-1"><button id="backNeeds">← Tableau de bord</button><h2>Mes besoins</h2><p>Choisissez une pièce et un modèle de PC pour recevoir les alertes de disponibilité.</p><button id="matches">Voir les pièces disponibles</button>
-<form id="needForm"><label>Type de pièce<select id="needPart"><option>Clavier</option><option>Carcasse</option><option>Dalle</option></select></label>
+<form id="needForm"><label>Type de pièce<select id="needPart"><option>Clavier</option><option>Carcasse</option><option>Dalle</option><option>Batterie</option></select></label>
 <label for="needText">Marque ou référence</label>
 <div id="needFinder"><input id="needText" type="search" placeholder="Ex. Dalle, Dell ou Latitude 5400" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
 <div id="needCard" aria-live="polite"></div>
@@ -58,7 +58,9 @@ body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
 <script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
-const sessionKey='it-market-vendeur-remember';
+const portal=new URLSearchParams(location.search).get('espace');
+const sessionKey='onpeace-vendeur-'+portal;
+let portalReady=false;
 let db=null, persistentClient=null, temporaryClient=null, leaving=false;
 function savedLogin(){
  try{return Boolean(localStorage.getItem(sessionKey))}catch{return false}
@@ -91,11 +93,11 @@ async function endLogin(){
 }
 const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
-function pcBadges(refs){
+function pcBadges(refs,screen){
  const group=node('div','');group.className='pcBadges';
  if(refs?.length){
  group.append(node('small','PC compatibles ('+refs.length+')'));
- for(const ref of refs)group.append(window.pcDisplay?.card(ref)||node('span',knownRef(ref)?.label||ref+' · à vérifier'))
+ for(const ref of refs)group.append(screen&&window.pcDisplay?.card(ref)||node('span',knownRef(ref)?.label||ref+' · à vérifier'))
  }
  return group
 }
@@ -112,9 +114,10 @@ function splitPCs(raw){
 let checkedPCs=[];
 const refKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const knownRef=s=>checkedPCs.find(p=>refKey(p.label)===refKey(s));
-const pcKind=()=>({'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse'})[$('category').selectedOptions[0]?.textContent];
+const typeByName={'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
+const pcKind=()=>typeByName[$('category').selectedOptions[0]?.textContent];
 function refOptions(){
- window.pcDisplay?.lookup($('refSearch').value,$('displayResult'));
+ window.pcDisplay?.lookup(pcKind()==='Dalle'?$('refSearch').value:'',$('displayResult'));
  const words=refKey($('refSearch').value).split(' ');
  const found=checkedPCs.filter(p=>words.every(w=>refKey(p.label.replace(' Catalogue fournisseur ',' ')).includes(w)));
  $('chooseRef').replaceChildren(new Option(found.length?'Choisir un modèle ('+found.length+')':'Aucun modèle trouvé',''),...found.map(p=>new Option(p.label.replace(' Catalogue fournisseur ',' '),p.label)));
@@ -122,8 +125,13 @@ function refOptions(){
 }
 async function getPCs(){
  try{
- const {data,error}=await db.from('pc_catalog').select('brand,series,model,label').order('label');
- if(error)throw error;checkedPCs=data
+ const rows=[];
+ for(let start=0;;start+=250){
+  const {data,error}=await db.from('pc_catalog').select('brand,series,model,label').order('label').range(start,start+249);
+  if(error)throw error;
+  rows.push(...data);if(data.length<250)break
+ }
+ checkedPCs=rows
  }catch{checkedPCs=[]}
  refOptions();
  renderNeed();
@@ -135,10 +143,10 @@ function previewPCs(){
  const del=node('button',(knownRef(ref)?.label||ref+' · à vérifier').replace(' Catalogue fournisseur ',' ')+' ×');
  del.type='button';del.setAttribute('aria-label','Retirer '+ref);
  del.onclick=()=>{const remaining=refs.filter(v=>v!==ref);const title=$('pcRefs').form.elements.namedItem('name');if(title.value===title.dataset.auto){title.value=remaining.length&&pcKind()?pcKind()+' '+remaining[0]:'';title.dataset.auto=title.value}$('pcRefs').value=remaining.join('\n');previewPCs();refOptions()};
- box.append(del);if(window.pcDisplay)box.append(window.pcDisplay.card(ref,refs.length===1))
+ box.append(del);if(pcKind()==='Dalle'&&window.pcDisplay)box.append(window.pcDisplay.card(ref,refs.length===1))
  }
 }
-$('category').addEventListener('change',()=>{const title=$('pcRefs').form.elements.namedItem('name');if(title.value===title.dataset.auto){const first=splitPCs($('pcRefs').value)[0];title.value=first&&pcKind()?pcKind()+' '+first:'';title.dataset.auto=title.value}});
+$('category').addEventListener('change',()=>{refOptions();previewPCs();const title=$('pcRefs').form.elements.namedItem('name');if(title.value===title.dataset.auto){const first=splitPCs($('pcRefs').value)[0];title.value=first&&pcKind()?pcKind()+' '+first:'';title.dataset.auto=title.value}});
 $('refSearch').oninput=refOptions;
 $('refSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('chooseRef').focus()}};
 $('chooseRef').onchange=()=>{
@@ -164,6 +172,7 @@ function checkNeed(q){
  const match=name.match(/^(Clavier|Batterie|Carcasse|Dalle)(?: (.+))?$/);
  if(match&&!match[2])return name;
  const query=match?match[2]:name;
+ if(knownRef(query))return [match?.[1],knownRef(query).label].filter(Boolean).join(' ');
  const options=new Set();
  for(const r of checkedPCs){
  for(const candidate of [r.label,r.brand,r.brand+' '+r.series,r.series,r.series+' '+r.model,r.model]){
@@ -207,7 +216,7 @@ function draw(){
  catch{msg('Suppression non confirmée. Actualisez la page.');del.disabled=false}
  });del.className='danger';
  row.append(act('Modifier',()=>edit(p)),del);
- d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),pcBadges(p.compatible_pcs),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
+ d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),pcBadges(p.compatible_pcs,[...$('category').options].some(o=>o.value===p.category_id&&o.textContent==='Dalles LCD et LED')),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
  }
  if(!grid.children.length)grid.append(node('p',items.length?'Aucun résultat.':'Ajoutez votre première pièce.'))
 }
@@ -216,7 +225,7 @@ function preview(v){picture=v||'';$('preview').hidden=!validPhoto(v);if(validPho
 function edit(p){
  editor.reset();$('pcRefs').value=(p?.compatible_pcs||[]).join('\n');previewPCs();current=p;$('err').textContent='';$('title').textContent=p?'Modifier la pièce':'Nouvelle pièce';
  if(p)for(const k of ['name','category_id','price','stock','description','published'])editor.elements.namedItem(k).value=p[k]??'';
- preview(p?.image_url);$('url').value=picture.startsWith('http')?picture:'';modal.showModal()
+ refOptions();previewPCs();preview(p?.image_url);$('url').value=picture.startsWith('http')?picture:'';modal.showModal()
 }
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>modal.close();
 $('clear').onclick=()=>{$('photo').value=$('url').value='';preview('')};
@@ -274,8 +283,18 @@ function findNeeds(needs,parts,cats,owner){
   const refs=(p.compatible_pcs||[]).map(keyPart);
   for(const [n,words] of terms){
    if(!words.length)continue;
-   const rest=words.filter(w=>!base.some(b=>b.includes(w)));
-   if(rest.length&&!refs.some(r=>rest.every(w=>r.includes(w))))continue;
+   const structured=n.query.match(/^(Clavier|Carcasse|Batterie|Dalle) (.+)$/);
+   if(structured){
+    if(typeByName[cats.get(p.category_id)?.name]!==structured[1])continue;
+    const target=refKey(structured[2]);
+    if(!(p.compatible_pcs||[]).some(label=>{
+     const pc=knownRef(label);
+     return refKey(label)===target||!!pc&&[pc.brand,pc.brand+' '+pc.series].some(v=>refKey(v)===target)
+    }))continue
+   }else{
+    const rest=words.filter(w=>!base.some(b=>b.includes(w)));
+    if(rest.length&&!refs.some(r=>rest.every(w=>r.includes(w))))continue
+   }
    if(!hits.has(p.id))hits.set(p.id,[]);
    hits.get(p.id).push(n);
    byNeed.set(n.id,(byNeed.get(n.id)||0)+1)
@@ -297,7 +316,7 @@ function sellerModels(){
  const brand=refKey($('pcBrand').value),series=refKey($('pcSeries').value);
  for(const field of ['brand','series','model']){
  const choices=list.filter(p=>(field==='brand'||!brand||refKey(p.brand)===brand)&&(field!=='model'||!series||refKey(p.series)===series));
- $(field+'Options').replaceChildren(...Array.from(new Set(choices.map(p=>p[field]))).map(v=>new Option(v,v)))
+ $(field+'Options').replaceChildren(...Array.from(new Set(choices.map(p=>p[field]).filter(Boolean))).map(v=>new Option(v,v)))
  }}
  function compose(){
  finder.value=['pcBrand','pcSeries','pcModel'].map(id=>$(id).value.trim()).filter(Boolean).join(' ');
@@ -401,7 +420,7 @@ function alertRow(a,matches=null){
  const actions=node('div','');actions.className='row';
  if(p){
  el.append(node('strong',noticeData.cats.get(p.category_id)?.name||'Catégorie non renseignée'));
- el.append(node('p',(available?'En stock ('+p.stock+')':'Rupture de stock')+' · '+Number(p.price).toLocaleString('fr-DZ')+' DA'),pcBadges(p.compatible_pcs));
+ el.append(node('p',(available?'En stock ('+p.stock+')':'Rupture de stock')+' · '+Number(p.price).toLocaleString('fr-DZ')+' DA'),pcBadges(p.compatible_pcs,[...$('category').options].some(o=>o.value===p.category_id&&o.textContent==='Dalles LCD et LED')));
  if(p.description)el.append(node('p',p.description));
  const link=node('a','Voir la boutique ↗');link.href='./?vendeur='+encodeURIComponent(p.owner_id);link.target='_blank';link.rel='noopener';actions.append(link)
  }
@@ -414,6 +433,9 @@ async function syncWatch(){
  if(!owner||$('member').hidden)return;
  const version=++watchVersion;watchBusy=true;
  try{
+ const access=await result(db.from('profiles').select('active,portal_id').eq('id',owner).maybeSingle());
+ if(version!==watchVersion)return;
+ if(!access?.active||access.portal_id!==portal){lock();await endLogin();return}
  const [needs,alerts,publicRows,catRows]=await Promise.all([
 
  result(db.from('seller_needs').select('id,query').eq('owner_id',owner).order('created_at',{ascending:false})),
@@ -468,11 +490,12 @@ function renderNeed(){
  const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
  const words=refKey(query).split(' ').map(pcKey);
  const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
- const exact=rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
+ const full=rows.filter(p=>refKey(p.label)===refKey(input.value));
+ const exact=full.length?full:rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
  if(exact.length===1){
   const p=exact[0];needChoice=p.label;
   card.append(node('h3',part+' · '+p.label),node('div','Marque · '+p.brand),node('div','Référence · '+p.model));
-  if(part==='Clavier'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc('search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Claviers compatibles'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs.some(v=>refKey(v)===refKey(p.label)));if(!matches.length)box.append(node('p','Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+' modèles'));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else if(part==='Dalle'&&window.pcDisplay)card.append(window.pcDisplay.card(p.label,true));else{
+  if(part==='Clavier'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc('search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Compatibilité du catalogue · stock non garanti'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs.some(v=>refKey(v)===refKey(p.label)));if(!matches.length)box.append(node('p','Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+' modèles'));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else if(part==='Dalle'&&window.pcDisplay)card.append(window.pcDisplay.card(p.label,true));else{
   const host=({dell:'dell.com',hp:'hp.com',lenovo:'lenovo.com',acer:'acer.com'})[refKey(p.brand)];
   if(host){
    const link=node('a','Rechercher la fiche technique du constructeur ↗');
@@ -492,7 +515,7 @@ function renderNeed(){
   menuNeed.append(item)
  }
  if(!rows.length)menuNeed.append(node('p',catalog.length?'Aucune référence trouvée. Vérifiez la saisie.':'Catalogue indisponible.'));
- const families=new Set(rows.map(p=>p.brand+' '+p.series));
+ const families=new Set(rows.filter(p=>p.series).map(p=>p.brand+' '+p.series));
  if(key&&rows.length>1)for(const family of families){
   if(pcKey(family)!==key&&pcKey(family).includes(key))option(family,'Série')
  }
@@ -557,8 +580,8 @@ async function load(){
  const {data:{user}}=await db.auth.getUser();
  $('login').hidden=!!user;if(!user)throw Error();
  owner=user.id;
- const p=await result(db.from('profiles').select('active,display_name').eq('id',owner).maybeSingle());
- if(!p?.active){owner=null;if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
+ const p=await result(db.from('profiles').select('active,display_name,portal_id').eq('id',owner).maybeSingle());
+ if(!p?.active||p.portal_id!==portal||user.app_metadata?.role==='super_admin'){owner=null;if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte suspendu ou lien associé à un autre vendeur. Demandez votre lien personnel.')}
  await getPCs();sellerModels();$('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
  const cats=await result(db.from('categories').select('id,name').order('name'));
  $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
@@ -582,7 +605,7 @@ $('exit').onclick=async()=>{
 };
 $('login').onsubmit=async e=>{
  e.preventDefault();
- if(!window.supabase||$('enter').disabled)return;
+ if(!portalReady||!window.supabase||$('enter').disabled)return;
  $('enter').disabled=true;msg('Connexion en cours…');
  try{
   db=sessionClient($('remember').checked);
@@ -598,12 +621,19 @@ async function restoreLogin(){
  const button=$('login').querySelector('button');
  button.disabled=true;
  try{
+  if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(portal||''))return msg('Demandez votre lien de connexion personnel à l’administrateur.');
+  const {data:valid,error}=await sessionClient(false).rpc('seller_portal_active',{portal});
+  if(error)throw error;
+  if(!valid)return msg('Lien inactif ou remplacé. Contactez l’administrateur.');
+  portalReady=true;
+  document.title='Espace '+portal.slice(0,8)+' · On Peace';
+  $('login').querySelector('h1').textContent='Espace vendeur · '+portal.slice(0,8);
   if(savedLogin()){
    db=sessionClient(true);
    await load()
   }else $('login').hidden=false
  }catch{
-  $('member').hidden=true;$('login').hidden=false;
+  $('member').hidden=true;$('login').hidden=!portalReady;
   $('status').textContent='Session indisponible. Reconnectez-vous ou actualisez la page.'
  }finally{button.disabled=false}
 }
