@@ -1,2 +1,2 @@
-# IT Market DZ
+# On Piece
 Prototype local en français, palette Mon Panier. Ouvrir index.html dans un navigateur ou servir avec `python -m http.server 8000`. Les données sont enregistrées dans localStorage. Les onglets permettent de simuler les rôles; ils ne constituent pas une authentification. Ne pas déployer avec des données réelles. Étape suivante : backend indépendant, authentification réservée aux comptes créés par l'administrateur, autorisations côté serveur, stockage des images et notifications partagées.
