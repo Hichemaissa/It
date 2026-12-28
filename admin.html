@@ -20,7 +20,7 @@
 .catFrame img,#categoryList .catFrame img{display:block;object-fit:contain;width:100%;height:100%;max-width:100%;max-height:100%;margin:0}
 #categoryList .entry>div:first-child{display:flex;align-items:center;gap:12px;min-width:0}#categoryList .entry small{display:block}
 #catImageNote{display:block;color:#475569}#catCancel[hidden]{display:none}
-.compatTile{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:14px;margin:10px 0;color:#172b40}.compatHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.compatHead strong{font-size:1.25rem;color:#14547a}.compatHead small{font-size:.75rem;color:#526579}.compatModels{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.compatModels span{border:1px solid #dbe3ec;background:#f4f7fa;border-radius:7px;padding:6px 9px;font-size:.85rem}.compatModels .compatSelected{background:#e3f4e9;color:#166534;border-color:#91c9a4;font-weight:700}</style><header><strong>On Peace</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
+.compatTile{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:14px;margin:10px 0;color:#172b40}.compatHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.compatHead strong{font-size:1.25rem;color:#14547a}.compatHead small{font-size:.75rem;color:#526579}.compatModels{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.compatModels span{border:1px solid #dbe3ec;background:#f4f7fa;border-radius:7px;padding:6px 9px;font-size:.85rem}.compatModels .compatSelected{background:#e3f4e9;color:#166534;border-color:#91c9a4;font-weight:700}.side #menu [data-panel="alertsPanel"]{display:flex;align-items:center;justify-content:space-between;gap:8px}.notificationBadge{display:inline-flex;align-items:center;justify-content:center;background:#d7263d;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;min-width:22px;min-height:22px;box-sizing:border-box;font-variant-numeric:tabular-nums;flex:none}.notificationBadge:empty{display:none}@media(max-width:760px){.side #menu [data-panel="alertsPanel"]{display:inline-flex}}</style><header><strong>On Peace</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
@@ -184,7 +184,7 @@ function checkNeed(q){
  return name
 }
 const unknownNeed='Référence inconnue ou ambiguë. Sélectionnez la marque, la série et le modèle exacts dans la liste.';
-function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}const tabs=[['overview','Tableau de bord'],['productsPanel','Pièces'],['publishPanel','Nouvelle pièce'],['usersPanel','Utilisateurs'],['categoriesPanel','Catégories'],['adminNeedsPanel','Mes besoins'],['alertsPanel','Notifications']];function showPanel(id){for(const [key] of tabs)$(key).hidden=key!==id;for(const b of $('menu').children)b.classList.toggle('selected',b.dataset.panel===id)}for(const [id,label] of tabs){const b=button(label,()=>{showPanel(id);if(id==='alertsPanel')selectedNeed=null;if(id==='alertsPanel'||id==='adminNeedsPanel')syncAdminWatch(true)});b.dataset.panel=id;$('menu').append(b)}showPanel('overview');function filter(id,query){for(const el of $(id).children)el.hidden=!el.textContent.toLowerCase().includes(query.toLowerCase())}function filterProducts(){filter('all',$('searchProducts').value)}const formAccount=$('accountForm');
+function node(tag,t){const e=document.createElement(tag);e.textContent=t;return e}const tabs=[['overview','Tableau de bord'],['productsPanel','Pièces'],['publishPanel','Nouvelle pièce'],['usersPanel','Utilisateurs'],['categoriesPanel','Catégories'],['adminNeedsPanel','Mes besoins'],['alertsPanel','Notifications']];function showPanel(id){for(const [key] of tabs)$(key).hidden=key!==id;for(const b of $('menu').children)b.classList.toggle('selected',b.dataset.panel===id)}for(const [id,label] of tabs){const b=button(label,()=>{showPanel(id);if(id==='alertsPanel')selectedNeed=null;if(id==='alertsPanel'||id==='adminNeedsPanel')syncAdminWatch(true)});b.dataset.panel=id;if(id==='alertsPanel'){const badge=node('span','');badge.className='notificationBadge';badge.id='adminUnread';badge.setAttribute('aria-live','polite');b.append(badge)}$('menu').append(b)}showPanel('overview');function filter(id,query){for(const el of $(id).children)el.hidden=!el.textContent.toLowerCase().includes(query.toLowerCase())}function filterProducts(){filter('all',$('searchProducts').value)}const formAccount=$('accountForm');
 const submitAccount=$('createAccount');
 const notice=$('accountStatus');
 formAccount.addEventListener('submit',async event=>{
@@ -510,6 +510,13 @@ $('adminNeedForm').onsubmit=async e=>{
  }catch(err){$('adminNeedNote').textContent=err.code==='23505'?'Ce besoin est déjà enregistré.':'Ajout impossible. Réessayez.'}
  finally{$('adminNeedSave').disabled=false}
 };
+function updateAdminUnread(rows){
+ const unread=rows.filter(n=>!n.read&&n.actor_id!==watchingAdmin).length;
+ $('adminUnread').textContent=unread?String(unread):'';
+ $('menu').querySelector('[data-panel="alertsPanel"]').title=unread+' notification(s) non lue(s)';
+ const stat=[...$('stats').children].find(el=>el.textContent.startsWith('Notifications'));
+ if(stat?.querySelector('strong'))stat.querySelector('strong').textContent=String(unread);
+}
 async function syncAdminWatch(force=false,initial=null){
  if(!watchingAdmin||$('member').hidden||(watchPending&&!force))return;
  const epoch=++watchEpoch;watchPending=true;
@@ -523,13 +530,24 @@ async function syncAdminWatch(force=false,initial=null){
  if(lists.some(x=>x.error))throw Error();
  const data=[...(initial||lists.map(x=>x.data)),mine.data||[]];
  $('watchFailure').textContent=mine.error?'Mes besoins sont indisponibles. Actualisez la page.':'';
+ if(!$('alertsPanel').hidden&&selectedNeed===null&&!document.hidden){
+  const unread=data[0].filter(n=>!n.read&&n.actor_id!==watchingAdmin);
+  for(let i=0;i<unread.length;i+=100){
+   const ids=unread.slice(i,i+100).map(n=>n.id);
+   const {data:updated,error}=await db.from('notifications').update({read:true}).in('id',ids).select('id');
+   if(epoch!==watchEpoch)return;
+   if(error){$('watchFailure').textContent='Impossible de marquer les notifications comme lues. Réessayez.';break}
+   const marked=new Set((updated||[]).map(n=>n.id));for(const n of data[0])if(marked.has(n.id))n.read=true;
+  }
+ }
  const key=JSON.stringify(data);
- if(key!==lastAdminData||force){adminCache=data;adminAlerts(...data);lastAdminData=key;updatePCs()}const unread=data[0].filter(n=>!n.read&&n.actor_id!==watchingAdmin).length;const tab=$('menu').querySelector('[data-panel="alertsPanel"]');if(tab)tab.textContent='Notifications'+(unread?' ('+unread+')':'');const stat=[...$('stats').children].find(el=>el.textContent.startsWith('Notifications'));if(stat?.querySelector('strong'))stat.querySelector('strong').textContent=String(data[0].filter(n=>n.actor_id!==watchingAdmin).length);
+ if(key!==lastAdminData||force){adminCache=data;adminAlerts(...data);lastAdminData=key;updatePCs()}
+ updateAdminUnread(data[0]);
  }catch{if(epoch===watchEpoch)$('watchFailure').textContent='Disponibilités non actualisées. Réessayez.'}
  finally{if(epoch===watchEpoch)watchPending=false}
 }
 function clearAdminWatch(){
- ++watchEpoch;watchingAdmin=null;watchPending=false;lastAdminData='';adminCache=null;selectedNeed=null;matchCount.textContent='';
+ ++watchEpoch;watchingAdmin=null;watchPending=false;lastAdminData='';adminCache=null;selectedNeed=null;matchCount.textContent='';$('adminUnread').textContent='';
  for(const key of ['alerts','adminNeedRows','adminNeedNote','watchFailure'])$(key).replaceChildren();
  $('adminNeedForm').reset();++pcRequest;myPCs=[];savedModels();updatePCs();fillPC()
 }
@@ -675,7 +693,7 @@ async function publish(e){e.preventDefault();const f=Object.fromEntries(new Form
  const link=node('a','Voir la boutique');link.href=shop;link.target='_blank';link.rel='noopener';
  const del=button('Supprimer définitivement',()=>deleteSeller(u,del));del.style.background='#a52630';
  d.append(node('br',''),link,button('Copier le lien public',e=>copyLink(shop,e.currentTarget)),del);
- d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).filter(x=>!(x.owner_id===user.id&&!x.published&&x.description?.startsWith('Référence : ')&&x.description?.includes('Prix et stock à confirmer'))).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications',ne?'—':(n||[]).filter(x=>x.actor_id!==user.id).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
+ d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).filter(x=>!(x.owner_id===user.id&&!x.published&&x.description?.startsWith('Référence : ')&&x.description?.includes('Prix et stock à confirmer'))).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications non lues',ne?'—':(adminCache?.[0]||n||[]).filter(x=>!x.read&&x.actor_id!==user.id).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
 window.addEventListener('pageshow',e=>{if(e.persisted){$('member').hidden=true;location.reload()}});
 async function restoreLogin(){
  if(!window.supabase){$('status').textContent='Service indisponible. Actualisez la page.';return}
