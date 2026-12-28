@@ -524,7 +524,7 @@ async function syncAdminWatch(force=false,initial=null){
  const data=[...(initial||lists.map(x=>x.data)),mine.data||[]];
  $('watchFailure').textContent=mine.error?'Mes besoins sont indisponibles. Actualisez la page.':'';
  const key=JSON.stringify(data);
- if(key!==lastAdminData||force){adminCache=data;adminAlerts(...data);lastAdminData=key;updatePCs()}const unread=data[0].filter(n=>!n.read&&n.actor_id!==watchingAdmin).length;const tab=$('menu').querySelector('[data-panel="alertsPanel"]');if(tab)tab.textContent='Notifications'+(unread?' ('+unread+')':'');
+ if(key!==lastAdminData||force){adminCache=data;adminAlerts(...data);lastAdminData=key;updatePCs()}const unread=data[0].filter(n=>!n.read&&n.actor_id!==watchingAdmin).length;const tab=$('menu').querySelector('[data-panel="alertsPanel"]');if(tab)tab.textContent='Notifications'+(unread?' ('+unread+')':'');const stat=[...$('stats').children].find(el=>el.textContent.startsWith('Notifications'));if(stat?.querySelector('strong'))stat.querySelector('strong').textContent=String(data[0].filter(n=>n.actor_id!==watchingAdmin).length);
  }catch{if(epoch===watchEpoch)$('watchFailure').textContent='Disponibilités non actualisées. Réessayez.'}
  finally{if(epoch===watchEpoch)watchPending=false}
 }
@@ -675,7 +675,7 @@ async function publish(e){e.preventDefault();const f=Object.fromEntries(new Form
  const link=node('a','Voir la boutique');link.href=shop;link.target='_blank';link.rel='noopener';
  const del=button('Supprimer définitivement',()=>deleteSeller(u,del));del.style.background='#a52630';
  d.append(node('br',''),link,button('Copier le lien public',e=>copyLink(shop,e.currentTarget)),del);
- d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications',ne?'—':(n||[]).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
+ d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications',ne?'—':(n||[]).filter(x=>x.actor_id!==user.id).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
 window.addEventListener('pageshow',e=>{if(e.persisted){$('member').hidden=true;location.reload()}});
 async function restoreLogin(){
  if(!window.supabase){$('status').textContent='Service indisponible. Actualisez la page.';return}
