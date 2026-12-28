@@ -13,7 +13,7 @@
 #needOptions small{font-size:12px;color:#315e86;background:#eff5fb;padding:3px 6px;border-radius:6px}
 #needOptions p{padding:10px;margin:0;color:#53637a}
 #noticeTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#noticeTabs button,#needs button{overflow-wrap:anywhere;max-width:100%}#noticeTabs [aria-pressed=true]{background:#17243b;color:white}#alerts .match{color:#116346;font-weight:700}#alerts img{width:76px;height:68px;object-fit:contain;border-radius:9px;background:white;float:right;margin:0 0 8px 8px}#alerts article{display:flow-root}#alerts h3{margin:6px 0}#alerts .row{clear:both}#noticePanel{scroll-margin-top:12px}#needsPanel{scroll-margin-top:14px}#needsPanel:focus{outline:2px solid #ffad59}#matchCount:not(:empty),#bellCount:not(:empty){background:#ffad59;color:#17243b;border-radius:20px;padding:2px 7px}
-#login .rememberRow{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:15px;font-weight:600;margin:14px 0 4px;color:#17243b}#login #remember{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#17243b}#login .privateDevice{display:block;color:#526276;font-size:13px;margin:0 0 16px}</style>
+#login .rememberRow{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:15px;font-weight:600;margin:14px 0 4px;color:#17243b}#login #remember{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#17243b}#login .privateDevice{display:block;color:#526276;font-size:13px;margin:0 0 16px}#needsPanel details{margin:14px 0}#needsPanel summary{cursor:pointer;font-weight:700}#pcList strong{display:block}#pcList button{margin:4px}#pcQuick{max-width:100%}</style>
 <header><strong><b>IT</b> Market DZ &nbsp; / &nbsp; Espace vendeur</strong><a href="./">Catalogue</a></header>
 <main><p id="status" role="status"></p>
 <form id="login" method="post"><h1>Ma boutique</h1><p>Utilisez le compte créé par votre administrateur.</p><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button id="enter" disabled class="primary">Se connecter</button></form>
@@ -24,9 +24,19 @@
 <label for="needText">Marque ou référence</label>
 <div id="needFinder"><input id="needText" type="search" placeholder="Rechercher une marque ou un modèle…" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
 <div id="needCard" aria-live="polite"></div>
-<div id="needActions" hidden><button class="primary" id="needAdd" type="submit">＋ Ajouter</button></div></form>
+<div id="needActions" hidden><button class="primary" id="needAdd" type="submit">＋ Ajouter</button></div><details id="pcEditor"><summary>＋ Ajouter une marque ou une référence PC · Gérer les favoris</summary><div class="pcFields">
 
-
+<label>Modèle du catalogue<select id="pcQuick"><option value="">Choisir ou saisir un PC</option></select></label>
+</div>
+<div class="pcFields pcThree">
+<label>Marque<input id="pcBrand" list="brandOptions" maxlength="40" placeholder="Dell" autocomplete="off"></label>
+<label>Série<input id="pcSeries" list="seriesOptions" maxlength="45" placeholder="Latitude" autocomplete="off"></label>
+<label>Référence du PC<input id="pcModel" list="modelOptions" maxlength="50" placeholder="5400" autocomplete="off"></label>
+</div>
+<datalist id="brandOptions"></datalist><datalist id="seriesOptions"></datalist><datalist id="modelOptions"></datalist>
+<div class="needLine"><button type="button" id="savePC">＋ Ajouter aux favoris</button><button type="button" id="resetPC">Effacer le modèle</button></div>
+<p role="status" id="pcMessage"></p>
+</details><details id="savedPC"><summary>Mes modèles enregistrés</summary><small>Favoris de ce compte sur cet appareil.</small><div id="pcList"></div></details></form>
 <p id="needStatus" role="status"></p><div id="needs"></div></section>
 <section id="noticePanel" tabindex="-1"><div class="row"><h2>Notifications <span id="unread" aria-live="polite"></span></h2><button id="refreshNeeds">Actualiser</button></div>
 <small>Publications des autres boutiques · Heure d’Alger</small>
@@ -274,6 +284,54 @@ function findNeeds(needs,parts,cats,owner){
 }
 
 let noticeData=null,noticeMode='all',needId=null;
+let editingModel='';
+function sellerModels(){
+ const list=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
+ const key='it.favorites.'+owner;
+ let saved=[];
+ try{saved=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(saved))saved=[]}catch{}
+ const select=$('pcQuick');
+ select.replaceChildren(new Option('Choisir ou saisir un PC',''),...list.map(p=>new Option(p.label,p.label)));
+ function suggest(){
+ const brand=refKey($('pcBrand').value),series=refKey($('pcSeries').value);
+ for(const field of ['brand','series','model']){
+ const choices=list.filter(p=>(field==='brand'||!brand||refKey(p.brand)===brand)&&(field!=='model'||!series||refKey(p.series)===series));
+ $(field+'Options').replaceChildren(...Array.from(new Set(choices.map(p=>p[field]))).map(v=>new Option(v,v)))
+ }}
+ function compose(){
+ finder.value=['pcBrand','pcSeries','pcModel'].map(id=>$(id).value.trim()).filter(Boolean).join(' ');
+ $('pcMessage').textContent='';suggest();renderNeed()
+ }
+ function fill(p,edit=false){
+ editingModel=edit?p.label:'';
+ $('savePC').textContent=edit?'Enregistrer les modifications':'＋ Ajouter aux favoris';
+ select.value=p?.label||'';
+ for(const f of ['Brand','Series','Model'])$('pc'+f).value=p?.[f.toLowerCase()]||'';
+ compose();if(p){finder.value=p.label;renderNeed()}
+ }
+ function persist(next){
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{$('pcMessage').textContent='Stockage local indisponible.';return false}
+ saved=next;paint();return true
+ }
+ function paint(){
+ const rows=list.filter(p=>saved.includes(p.label)).map(p=>{
+ const row=node('div','');row.className='watchItem';
+ row.append(node('strong',p.label));
+ for(const [label,fn] of [['Utiliser',()=>{fill(p);$('needAdd').focus()}],['Modifier',()=>{$('pcEditor').open=true;fill(p,true);$('pcBrand').focus()}],['Retirer',()=>{if(persist(saved.filter(x=>x!==p.label))&&editingModel===p.label)fill()}]]){
+ const b=act(label,fn);b.type='button';row.append(b)}
+ return row});
+ $('pcList').replaceChildren(...(rows.length?rows:[node('small','Aucun favori.')]))
+ }
+ select.onchange=()=>fill(list.find(p=>p.label===select.value));
+ for(const id of ['pcBrand','pcSeries','pcModel'])$(id).oninput=()=>{select.value='';compose()};
+ $('resetPC').onclick=()=>fill();
+ $('savePC').onclick=()=>{
+ const p=list.find(x=>x.label===needChoice);
+ if(!p){$('pcMessage').textContent='Choisissez une référence du catalogue.';return}
+ if(persist([...new Set([...saved.filter(x=>x!==editingModel),p.label])])){fill(p);$('savedPC').open=true;$('pcMessage').textContent='Favori enregistré. Cliquez sur Ajouter pour surveiller la pièce.'}
+ };
+ fill();paint()
+}
 function openNotices(mode,id=null){
  noticeMode=mode;needId=id;renderNotices();
  $('alerts').scrollTop=0;$('noticePanel').focus()
@@ -447,7 +505,7 @@ $('needForm').onsubmit=async e=>{
  $('needAdd').disabled=true;
  try{
  await result(db.from('seller_needs').insert({query:q}));
- $('needForm').reset();renderNeed();$('needStatus').textContent='Recherche enregistrée.';await syncWatch()
+ $('needForm').reset();$('resetPC').click();$('needStatus').textContent='Recherche enregistrée.';await syncWatch()
  }catch(err){$('needStatus').textContent=err.code==='23505'?'Déjà dans votre liste.':'Enregistrement impossible. Réessayez.'}
  finally{$('needAdd').disabled=false}
 };
@@ -469,7 +527,7 @@ async function load(){
  owner=user.id;
  const p=await result(db.from('profiles').select('active,display_name').eq('id',owner).maybeSingle());
  if(!p?.active){owner=null;if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte indisponible. Contactez l’administration.')}
- await getPCs();$('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
+ await getPCs();sellerModels();$('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
  const cats=await result(db.from('categories').select('id,name').order('name'));
  $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
  items=await result(db.from('products').select('*').eq('owner_id',owner).order('created_at',{ascending:false}));
@@ -477,6 +535,7 @@ async function load(){
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('shop').href);msg('Lien public copié.')}catch{prompt('Lien public',$('shop').href)}};
 function lock(){
+ $('pcList').replaceChildren();$('savedPC').open=$('pcEditor').open=false;
  stopWatch();
  $('member').hidden=true;
  if(modal.open)modal.close();
