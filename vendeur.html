@@ -487,7 +487,7 @@ function renderNeed(){
  const key=pcKey(query),part=$('needPart').value;
  hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';
  if(!key&&document.activeElement!==finder)return;
- const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
+ const catalog=part==='Dalle'?checkedPCs:checkedPCs.filter(p=>refKey(p.brand)!=='apple');
  const words=refKey(query).split(' ').map(pcKey);
  const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
  const full=rows.filter(p=>refKey(p.label)===refKey(input.value));
@@ -495,7 +495,7 @@ function renderNeed(){
  if(exact.length===1){
   const p=exact[0];needChoice=p.label;
   card.append(node('h3',(part==='Dalle'?'Dalle':part)+' · '+p.label),node('div','Marque · '+p.brand),node('div','Référence · '+p.model));
-  if(part==='Clavier'||part==='Dalle'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc(part==='Dalle'?'search_lcd_compatibility':'search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Compatibilité du catalogue · stock non garanti'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs.some(v=>refKey(v)===refKey(p.label)));if(!matches.length)box.append(node('p',part==='Dalle'?'Aucune dalle enregistrée pour ce modèle.':'Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else{
+  if(part==='Clavier'||part==='Dalle'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc(part==='Dalle'?'search_lcd_compatibility':'search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Compatibilité du catalogue · stock non garanti'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs.some(v=>pcKey(v)===pcKey(p.label)||pcKey(v)===pcKey(p.brand+' '+p.model)));if(!matches.length)box.append(node('p',part==='Dalle'?'Aucune dalle enregistrée pour ce modèle.':'Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else{
   const host=({dell:'dell.com',hp:'hp.com',lenovo:'lenovo.com',acer:'acer.com'})[refKey(p.brand)];
   if(host){
    const link=node('a','Rechercher la fiche technique du constructeur ↗');
