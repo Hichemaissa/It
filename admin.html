@@ -118,9 +118,18 @@ function splitPCs(raw){
  return [...unique.values()]
 }
 
-let checkedPCs=[];
+function pcSuggestions(rows){
+ const seen=new Set();
+ return rows.filter(p=>{
+  const model=pcKey(p.model||''),key=pcKey(p.label||'');
+  if(!p.brand||!key||seen.has(key)||!/[0-9]/.test(model))return false;
+  if(!p.series?.trim()&&(!/[a-z]/i.test(model)||model.length<3))return false;
+  seen.add(key);return true
+ })
+}
+let rawPCRefs=[],checkedPCs=[];
 const refKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
-const knownRef=s=>checkedPCs.find(p=>refKey(p.label)===refKey(s));
+const knownRef=s=>rawPCRefs.find(p=>refKey(p.label)===refKey(s));
 const typeByName={'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
 const pcKind=()=>typeByName[$('category').selectedOptions[0]?.textContent];
 function refOptions(){
@@ -138,8 +147,8 @@ async function getPCs(){
   if(error)throw error;
   rows.push(...data);if(data.length<250)break
  }
- checkedPCs=rows
- }catch{checkedPCs=[]}
+ rawPCRefs=rows;checkedPCs=pcSuggestions(rows)
+ }catch{rawPCRefs=[];checkedPCs=[]}
  refOptions();
  renderNeed();
 }
@@ -392,10 +401,6 @@ function renderNeed(){
   menuNeed.append(item)
  }
  if(!rows.length)menuNeed.append(node('p',catalog.length?'Aucune référence trouvée. Vérifiez la saisie.':'Catalogue indisponible.'));
- const families=new Set(rows.filter(p=>p.series).map(p=>p.brand+' '+p.series));
- if(rows.length>1)for(const family of families){
-  if(pcKey(family)!==key&&pcKey(family).includes(key))option(family,'Série')
- }
  for(const p of rows)option(p.label,'PC');
  menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
 }
