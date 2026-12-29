@@ -506,6 +506,16 @@ function renderNeed(){
   $('needActions').hidden=false;return
  }
 
+ if(part==='Dalle'&&key.length>=3){
+  const box=node('div','Recherche dans le catalogue Dalle…');card.append(box);
+  db.rpc('search_lcd_compatibility',{term:query}).then(({data,error})=>{
+   if(!box.isConnected)return;
+   box.replaceChildren(node('h4','Résultats du catalogue Dalle · stock non garanti'));
+   if(error){box.append(node('p','Recherche indisponible.'));return}
+   if(!data?.length){box.append(node('p','Aucune référence enregistrée.'));return}
+   for(const r of data){const tile=node('article','');tile.className='compatTile';tile.append(node('strong',r.reference),node('div',r.part_name||''),node('small',r.compatible_pcs?.length?r.compatible_pcs.join(' · '):'Compatibilité PC non renseignée'));box.append(tile)}
+  }).catch(()=>{if(box.isConnected)box.textContent='Recherche indisponible.'});
+ }
  if(document.activeElement!==finder)return;
  function option(title,hint){
   const item=node('div','');item.id='needOpt'+menuNeed.children.length;
