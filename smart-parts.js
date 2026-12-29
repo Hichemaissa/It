@@ -3,23 +3,29 @@ window.OPSmart=(()=>{
 'use strict';
 const normalize=s=>String(s??'').normalize('NFKC').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/(\d),(?=\d)/g,'$1.').replace(/[_،;]+/g,' ').replace(/ديل/g,'dell').replace(/ايسر|أيسر/g,'acer').replace(/لينوفو/g,'lenovo').replace(/شاحن|شارجر/g,'chargeur').replace(/شاش[ةه]/g,'dalle').replace(/لوحة المفاتيح|كلافي/g,'clavier').replace(/بطاري[ةه]/g,'batterie').replace(/فولت/g,'v').replace(/امبير/g,'a').replace(/واط/g,'w').replace(/\s+/g,' ').trim();
 function alias(s){return String(s||'').replace(/\b(?:lat|latitdue|latitud|lattitude)\.?(?=[\s-]*\d)/ig,'Latitude').replace(/\b(?:think pad|thinkpd)\b/ig,'ThinkPad').replace(/\b(?:el itebook|elite book)\b/ig,'EliteBook').replace(/^ديل/,'Dell').replace(/^لينوفو/,'Lenovo').replace(/^(?:أيسر|ايسر)/,'Acer')}
-const labels={V:'Tension',A:'Intensité',W:'Puissance',Wh:'Capacité',plug:'Fiche',screen:'Taille',pins:'Broches',resolution:'Définition',signal:'Interface',layout:'Disposition',light:'Rétroéclairage',touch:'Tactile',hz:'Fréquence',memory:'Mémoire',capacity:'Stockage'};
+const labels={range:'Plage de tension',center:'Broche centrale',V:'Tension',A:'Intensité',W:'Puissance',Wh:'Capacité',plug:'Fiche',screen:'Taille',pins:'Broches',resolution:'Définition',signal:'Interface',layout:'Disposition',light:'Rétroéclairage',touch:'Tactile',hz:'Fréquence',memory:'Mémoire',capacity:'Stockage'};
 const units={V:' V',A:' A',W:' W',Wh:' Wh',screen:'″',hz:' Hz',pins:' pins',capacity:' Go'};
 const types=[['Chargeur',/\b(?:chargeurs?|chargers?|adaptateur secteur|ac adapter)\b/],['Batterie',/\b(?:batteries?|battery)\b/],['Clavier',/\b(?:clavier[s]?|calavier|keyboards?|clavire)\b/],['Dalle',/\b(?:dalle[s]?|screens?|ecrans?|lcd|edp|lvds)\b/],['Carcasse',/\b(?:coque|carcasse|chassis)\b/],['RAM',/\b(?:ram|ddr[345])\b/],['SSD',/\b(?:ssd|nvme)\b/]];
 function analyze(raw){
  let s=normalize(alias(raw)),f={},issues=[],kind=types.find(([,r])=>r.test(s))?.[0]||'';
  const brand=s.match(/\b(?:acer|asus|dell|hp|msi|lenovo|apple|toshiba|samsung|huawei|sony|fujitsu|packard bell)\b/)?.[0];
  const set=(k,v)=>{if(f[k]!=null&&f[k]!==v)issues.push(labels[k]+' : plusieurs valeurs');else f[k]=v};
- let rest=s.replace(/\b(\d{1,2}(?:\.\d+)?)\s*v?\s*\/\s*(\d{1,2}(?:\.\d+)?)\s*a?(?=\s|$)/g,(m,v,a)=>{if(+v<5||+v>50||+a>20||+a<=0||(!kind&&!s.match(/\d\s*(?:[wW]\b|[x*×])/))||kind&&kind!=='Chargeur')return m;set('V',+v);set('A',+a);return ' '})
+ if(/\d\s*\/\s*\*|\d+\.\s*a\b/.test(s))issues.push('Intensité illisible dans la fiche fournisseur')
+ let rest=s.replace(/\b(\d+(?:\.\d+)?)\s*v?\s*[-–]\s*(\d+(?:\.\d+)?)\s*v(?:\s*\/\s*(\d+(?:\.\d+)?)\s*a)?\b/g,(m,lo,hi,amps)=>{
+ if(+hi<=+lo)issues.push('Plage de tensions incohérente')
+ set('range',+lo+'–'+ +hi+' V');if(amps)set('A',+amps);return ' '
+ }).replace(/\b(\d{1,2}(?:\.\d+)?)\s*v?\s*\/\s*(\d{1,2}(?:\.\d+)?)\s*a?(?=\s|$)/g,(m,v,a)=>{if(+v<5||+v>50||+a>20||+a<=0||(!kind&&!a.includes('.')&&!s.match(/\d\s*(?:[wW]\b|[x*×])/))||kind&&kind!=='Chargeur')return m;set('V',+v);set('A',+a);return ' '})
+ .replace(/\b(\d+(?:\.\d+)?)\s*[x*×]\s*(\d+(?:\.\d+)?)(?:\s*mm)?(?![\d.])/g,(m,x,y)=>{if(+x>=640&&+y>=320)set('resolution',+x+'×'+ +y);else if(+x<=25&&+y<+x&&+y>0)set('plug',+x+'×'+ +y+' mm');else return m;return ' '})
  .replace(/(\d+(?:\.\d+)?)\s*(wh|hz|v|a|w|pins?|broches?|pouces?|inch(?:es)?|go|gb)(?![a-z])/g,(m,n,u,offset,t)=>{if(offset&&/[a-z]/.test(t[offset-1])&&!/\d[va]$/.test(t.slice(0,offset)))return m;set(({v:'V',a:'A',w:'W',wh:'Wh',hz:'hz',go:'capacity',gb:'capacity'})[u]||(/^(pin|broch)/.test(u)?'pins':'screen'),+n);return ' '})
- .replace(/\b(\d{1,2}(?:\.\d+)?)\s*["″′]{1,2}/g,(_,v)=>{set('screen',+v);return ' '})
- .replace(/\b(\d+(?:\.\d+)?)\s*[x*×]\s*(\d+(?:\.\d+)?)(?:\s*mm)?(?![\d.])/g,(m,x,y)=>{if(+x>=640&&+y>=320)set('resolution',+x+'×'+ +y);else if(+x<=15&&+y<+x&&+y>0)set('plug',+x+'×'+ +y+' mm');else return m;return ' '});
- for(const [k,r,v] of [['plug',/\b(?:usb[\s-]*c|type[\s-]*c)\b/g,'USB-C'],['signal',/\b(?:edp|lvds)\b/g],['layout',/\b(?:azerty|qwerty|qwertz)\b/g],['memory',/\bddr[345]\b/g],['resolution',/\b(?:full[\s-]*hd|fhd)\b/g,'1920×1080'],['light',/\b(?:non |sans )?(?:retro[\s-]*eclairee?|retro[\s-]*eclairage|backlit)\b/g],['touch',/\b(?:non |sans )?tactile\b/g]]){
- rest=rest.replace(r,m=>{set(k,v||(['light','touch'].includes(k)?(/^(non |sans )/.test(m)?'Non':'Oui'):m.toUpperCase()));return ' '})
+ .replace(/\b(\d{1,2}(?:\.\d+)?)\s*["″′]{1,2}/g,(_,v)=>{set('screen',+v);return ' '});
+ for(const [k,r,v] of [['plug',/\b(?:usb[\s-]*c|type[\s-]*c)\b/g,'USB-C'],['signal',/\b(?:edp|lvds)\b/g],['layout',/\b(?:azerty|qwerty|qwertz)\b/g],['memory',/\bddr[345]\b/g],['resolution',/\b(?:full[\s-]*hd|fhd)\b/g,'1920×1080'],['light',/\b(?:non |sans )?(?:retro[\s-]*eclairee?|retro[\s-]*eclairage|backlit)\b/g],['touch',/\b(?:non[ -]|sans |no )?(?:tactile|touch)\b/g]]){
+ rest=rest.replace(r,m=>{set(k,v||(['light','touch'].includes(k)?(/^(non[ -]|sans |no )/.test(m)?'Non':'Oui'):m.toUpperCase()));return ' '})
  }
+ if(f.plug&&f.plug!=='USB-C')rest=rest.replace(/\b(sans pin|no pin|pin|avec pin)\b/g,m=>{set('center',/^(sans|no)/.test(m)?'Non':'Oui');return ' '})
  if(!kind){if(f.A&&f.V||f.plug)kind='Chargeur';else if(f.screen||f.pins||f.signal)kind='Dalle';else if(f.layout)kind='Clavier';else if(f.Wh)kind='Batterie'}
- if(/\d\s*v?\s*[-–]\s*\d+(?:\.\d+)?\s*v\b/.test(s))issues.push('Plage de tensions : vérifier chaque profil')
- const watts=f.V&&f.A?Math.round(f.V*f.A*100)/100:null;
+ if(f.range&&f.V!=null)issues.push('Vérifier les profils de tension')
+ if(f.range&&f.A&&f.W&&f.W>Number(f.range.split('–')[1].split(' ')[0])*f.A*1.035)issues.push('Puissance supérieure au maximum indiqué')
+ const watts=!f.range&&f.V&&f.A?Math.round(f.V*f.A*100)/100:null;
  if(watts&&f.W&&Math.abs(watts-f.W)>Math.max(1,f.W*.035))issues.push('V × A = '+watts+' W. Vérifier les profils et la puissance annoncée.');
  const missing=({Chargeur:f.plug==='USB-C'?['W']:['V','A','plug'],Dalle:['screen','pins','signal','resolution'],Clavier:['layout','light'],Batterie:['V','Wh']}[kind]||[]).filter(k=>f[k]==null).map(k=>labels[k]);
  const ref=s.match(/(?:^|\s)(?:ref(?:erence)?\s*[:#-]?\s*|p\/n\s*[:#]?\s*)([a-z0-9][a-z0-9./-]+)/i)?.[1]||s.match(/^([a-z0-9-]*\d[a-z0-9-]*)\s+(?=chargeur|clavier|dalle|screen|lcd|batterie)/)?.[1];
@@ -27,10 +33,11 @@ function analyze(raw){
  return {kind,brand,ref,f,issues:[...new Set(issues)],missing,watts,terms}
 }
 function match(q,raw,pcs=[],kind=''){
+ if(q.issues.length)return false;
  if(!Object.keys(q.f).length)return null;
  if(q.kind&&kind&&q.kind!==kind)return false;
  const a=analyze((kind||'')+' '+raw);
- if(q.issues.length||a.issues.length)return false;
+ if(q.issues.length||a.issues.length||a.f.range&&(q.f.V!=null||q.f.A!=null)&&!q.f.range)return false;
  for(const [k,v] of Object.entries(q.f)){
   if(k==='W'&&a.f.W==null&&a.watts&&Math.abs(a.watts-v)<=.5)continue;
   if(a.f[k]!==v)return false
@@ -56,10 +63,11 @@ function summary(q){
 }
 function report(host,q){
  host.replaceChildren()
- if(!Object.keys(q.f).length&&!q.kind&&!q.ref)return
+ if(!Object.keys(q.f).length&&!q.kind&&!q.ref&&!q.issues.length)return
  const line=(s,color)=>{const n=document.createElement('div');n.style.cssText='color:'+color+';margin:5px 0;overflow-wrap:anywhere;font-size:14px;line-height:1.55';n.textContent=s;host.append(n)}
  line(summary(q),'#123652')
  if(q.issues.length)line('À contrôler • '+q.issues.join(' / '),'#a63221')
+ if(q.f.range)line('Profils multiples : contrôler les tensions prises en charge.','#8a4905')
  if(q.missing.length)line('À compléter • '+q.missing.join(', '),'#8a4905')
  line('Caractéristiques détectées. Confirmez la référence et la variante avant montage.','#465d70')
 }
@@ -111,5 +119,9 @@ function install(){
  refresh()
 }
 document.addEventListener('DOMContentLoaded',install)
-return {report,summary,analyze,alias,match,near,labels,units,normalize}
+function review(r){
+ const a=analyze('Chargeur '+r.specs)
+ return 'À vérifier · '+(a.issues.join(' / ')||'Valeur signalée par le fournisseur')
+}
+return {review,report,summary,analyze,alias,match,near,labels,units,normalize}
 })();

@@ -66,7 +66,7 @@ body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:
 <img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
-<link rel="stylesheet" href="./pc-compatibility.css?v=6f5fbbed9c"><script src="./smart-parts.js?v=1"></script><script src="./pc-compatibility.js?v=smart1"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<link rel="stylesheet" href="./pc-compatibility.css?v=6f5fbbed9c"><script src="./smart-parts.js?v=2"></script><script src="./pc-compatibility.js?v=smart2"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
 const portal=new URLSearchParams(location.search).get('espace');
 const sessionKey='onpeace-vendeur-'+portal;
@@ -131,7 +131,7 @@ function plugDetails(r,all,choose){
    if(choose){pick.type='button';pick.onclick=()=>choose(x.reference)}
    row.append(pick,node('div',x.specs));
    if(x.compatible_pcs.length)row.append(node('small','Modèles cités pour '+x.reference+' : '+x.compatible_pcs.join(', ')));
-   if(x.needs_review)row.append(node('div','Caractéristiques à vérifier'));
+   if(x.needs_review)row.append(node('div',OPSmart.review(x)));
    box.append(row)
   }
  };
@@ -637,7 +637,7 @@ function findCharger(term,rows,exact,card,option){
    tile.append(node('strong',r.reference+' · '+r.brand),node('div',r.specs),node('div',r.compatible_pcs.length?'Modèles cités ('+r.compatible_pcs.length+') · '+r.compatible_pcs.join(', '):'Modèle non précisé'));
    tile.append(plugDetails(r,chargerNeeds,reference=>{finder.value=reference;renderNeed()}));
    if(r.charger_type)tile.append(node('small',r.charger_type));
-   if(r.needs_review)tile.append(node('p','Caractéristiques à vérifier'));
+   if(r.needs_review)tile.append(node('p',OPSmart.review(r)));
    if(!ref){const pick=node('button','Choisir '+r.reference);pick.type='button';pick.onclick=()=>{finder.value=r.reference;renderNeed()};tile.append(pick)}
    card.append(tile)
   }

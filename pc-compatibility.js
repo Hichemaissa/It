@@ -174,11 +174,14 @@ function paint(host,result,opts){
 // An unlinked LCD reference is shown as such and cannot populate a listing.
 async function supplier(db,opts){
  const {kind,term}=opts;
- if(!opts.workspace||!['Dalle','Clavier'].includes(kind)||!/^[\w-]{3,18}$/i.test(term))return [];
+ if(!opts.workspace||!['Dalle','Clavier'].includes(kind))return [];
+ const spec=OPSmart.analyze(kind+' '+term);
+ const technical=kind==='Dalle'&&Object.keys(spec.f).length>0;
+ if(!technical&&!/^[\w-]{3,18}$/i.test(term))return [];
  const rpc=kind==='Dalle'?'search_lcd_compatibility':'search_supplier_compatibility';
- const {data,error}=await db.rpc(rpc,{term});
+ const {data,error}=await db.rpc(rpc,{term:technical?'Screen':term});
  if(error)throw error;
- return (data||[]).filter(r=>key(r.reference)===key(term)).map(r=>({
+ return (data||[]).filter(r=>technical?OPSmart.match(spec,r.reference+' '+r.part_name,r.compatible_pcs||[],kind):key(r.reference)===key(term)).map(r=>({
   kind,reference:r.reference,details:r.part_name,compatible_pcs:r.compatible_pcs||[],sources:[]
  }))
 }
@@ -208,9 +211,13 @@ function render(host,db,opts){
    const guide=await loadGuide(db);
    if(!current())return;
    const result=find(guide,opts);
-   if(!result.rows.length&&!result.pc&&!result.models?.length){
+   if(!result.pc&&!result.models?.length&&(!result.rows.length||opts.workspace&&kind==='Dalle'&&Object.keys(OPSmart.analyze('Dalle '+term).f).length)){
     const extra=await supplier(db,opts);
-    if(extra.length)result.rows=extra
+    if(extra.length){
+ const existing=new Set(result.rows.map(r=>key(r.reference)))
+ result.rows.push(...extra.filter(r=>!existing.has(key(r.reference))))
+ result.refs=result.refs?.filter(r=>!result.rows.some(x=>key(x.reference)===key(r.reference)))||[]
+ }
    }
    if(!current())return;
    paint(host,result,opts);
@@ -243,7 +250,7 @@ function bindPicker({db,getKind,known,refresh,preview}){
   if(picker.hidden)return;
   $('fitLabel').textContent='Compatibilité · '+kind;
   const ex=({Dalle:'D540',Batterie:'TNT6H',Clavier:'E096'})[kind];
-  field.placeholder=ex+' ou Dell Latitude 5400'
+  field.placeholder=kind==='Dalle'?'D540, Dell Latitude 5400 ou 13,3″ 30 pins FHD':ex+' ou Dell Latitude 5400'
  }
  function search(reference=false){
   const kind=getKind(),q=parse(field.value);
