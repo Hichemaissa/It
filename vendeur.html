@@ -114,9 +114,10 @@ function splitPCs(raw){
 function pcSuggestions(rows){
  const seen=new Set();
  return rows.filter(p=>{
-  const model=pcKey(p.model||''),key=pcKey(p.label||'');
-  if(!p.brand||!key||seen.has(key)||!/[0-9]/.test(model))return false;
-  if(!p.series?.trim()&&(!/[a-z]/i.test(model)||model.length<3))return false;
+  const key=refKey(p.label);
+  if(!key||seen.has(key)||!p.brand?.trim()||!p.model?.trim())return false;
+  const nonPC=/^(?:catalogue|catalog|fournisseur|clavier|batterie|chargeur|dalle|écran|ecran|carcasse|coque|accessoires?)(?:\s|$)/i;
+  if([p.brand,p.model,p.label].some(x=>nonPC.test(x.trim())))return false;
   seen.add(key);return true
  })
 }
@@ -166,7 +167,7 @@ $('chooseRef').onchange=()=>{
 };
 $('pcRefs').form.addEventListener('reset',()=>{$('pcPreview').replaceChildren();$('refSearch').value='';refOptions()});
 function validRefs(f,published){
- const bad=f.compatible_pcs.filter(x=>!knownRef(x));
+ const bad=f.compatible_pcs.filter(x=>!knownRef(x)&&!current?.compatible_pcs?.includes(x));
  let error='';
  if(pcKind()&&f.compatible_pcs.length&&/\b(?:latitude|elitebook|probook|precision|thinkpad)\b/i.test(f.name)&&/\d/.test(f.name)&&!f.compatible_pcs.some(r=>refKey(f.name).includes(refKey(r))||refKey(f.name).includes(refKey(r.split(' ').slice(1).join(' ')))))error='Le modèle du titre ne correspond pas aux références sélectionnées. Corrigez le titre ou retirez le modèle du titre.';
  if(bad.length)error='Référence à vérifier : '+bad.join(', ')+'. Retirez-la et sélectionnez le modèle exact.';
@@ -174,7 +175,7 @@ function validRefs(f,published){
  else if(published&&pcKind()&&!f.compatible_pcs.length)error='Sélectionnez au moins un PC compatible pour cette catégorie.';
  $('refNotice').textContent=error;
  if(error){$('refSearch').focus();return false}
- f.compatible_pcs=f.compatible_pcs.map(x=>knownRef(x).label);return true
+ f.compatible_pcs=f.compatible_pcs.map(x=>knownRef(x)?.label||x);return true
 }
 function checkNeed(q){
  const name=q.trim().replace(/\s+/g,' ').replace(/^(?:calavier|clavieer|clavvier|clavire|clavie|claviers?|keyboard)\b/i,'Clavier').replace(/^(?:batteries?|battery)\b/i,'Batterie').replace(/^(?:coques?|carcasses?|châssis|chassis)\b/i,'Carcasse');
@@ -315,7 +316,7 @@ function findNeeds(needs,parts,cats,owner){
 let noticeData=null,noticeMode='all',needId=null;
 let editingModel='';
 function sellerModels(){
- const list=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
+ const list=checkedPCs;
  const key='it.favorites.'+owner;
  let saved=[];
  try{saved=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(saved))saved=[]}catch{}
@@ -499,42 +500,41 @@ function renderNeed(){
  const key=pcKey(query),part=$('needPart').value;
  hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';
  if(!key&&document.activeElement!==finder)return;
+ const catalog=checkedPCs;
+ const words=refKey(query).split(' ').map(pcKey);
+ const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
+ const full=rows.filter(p=>refKey(p.label)===refKey(query));
+ const exact=full.length?full:rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
  if(part==='Dalle'){
   const screenQuery=query.replace(/^apple\s+/i,'');
-  if(pcKey(screenQuery).length<2){card.append(node('p','Saisissez au moins deux caractères.'));return}
+  const exactPC=exact.length===1?exact[0]:null;
+  if(exactPC){
+   needChoice=exactPC.label;
+   card.append(node('h3','Dalle · '+needChoice));
+   $('needActions').hidden=false;
+  }else if(document.activeElement===finder&&key&&rows.length){
+   for(const p of rows)option(p.label,'PC');
+   menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
+  }
+  const term=exactPC?exactPC.label.replace(/^apple\s+/i,''):screenQuery;
+  if(pcKey(term).length<2)return;
   const box=node('div','Recherche de compatibilité…');card.append(box);
   screenTimer=setTimeout(async()=>{
    try{
-    const {data,error}=await db.rpc('search_lcd_compatibility',{term:screenQuery});
+    const {data,error}=await db.rpc('search_lcd_compatibility',{term});
     if(version!==screenVersion)return;
     if(error)throw error;
-    const models=new Map(),q=pcKey(screenQuery);
+    const q=pcKey(term);
     const results=(data||[]).map(r=>({...r,compatible_pcs:r.compatible_pcs||[]}));
-    for(const r of results)for(const name of r.compatible_pcs){
-     if(pcKey(name).includes(q))models.set(pcKey(name),name);
-    }
-    const selected=models.get(q);
-    const matches=selected?results.filter(r=>r.compatible_pcs.some(m=>pcKey(m)===q)):results;
+    const matches=exactPC?results.filter(r=>r.compatible_pcs.some(m=>pcKey(m.replace(/^apple\s+/i,''))===q)):results;
     box.replaceChildren();
-    if(!matches.length){box.append(node('p','Aucune dalle enregistrée pour cette recherche.'));return}
-    if(selected){
-     needChoice=checkedPCs.find(p=>pcKey(p.label.replace(/^apple\s+/i,''))===q)?.label||selected;
-     $('needActions').hidden=false;
-    }else if(models.size&&document.activeElement===finder&&cursorNeed<0){
-     for(const name of models.values())option(name,'PC');
-     menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
-    }
+    if(!matches.length){box.append(node('p','Aucune compatibilité de dalle renseignée pour cette recherche.'));return}
     box.append(node('h4','Dalle · Compatibilité du catalogue · stock non garanti'));
     for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',!r.compatible_pcs.length?'Compatibilité non renseignée':r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(pcKey(model)===q)chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}
    }catch{if(version===screenVersion)box.textContent='Recherche indisponible.'}
   },180);
   return
  }
- const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
- const words=refKey(query).split(' ').map(pcKey);
- const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
- const full=rows.filter(p=>refKey(p.label)===refKey(query));
- const exact=full.length?full:rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
  if(exact.length===1){
   const p=exact[0];needChoice=p.label;
   card.append(node('h3',part+' · '+p.label),node('div','Marque · '+p.brand),node('div','Référence · '+p.model));
