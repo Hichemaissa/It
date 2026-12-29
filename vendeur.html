@@ -93,6 +93,40 @@ async function endLogin(){
 }
 const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
+function plugText(s){
+ return String(s||'').replace(/(\d),(?=\d)/g,'$1.').replace(/(\d)\s*[xX×*]\s*(?=\d)/g,'$1*').replace(/(\d)\s*mm\b/gi,'$1')
+}
+function plugName(s){
+ const dims=s.match(/(?:^|[\s(])(\d+(?:\.\d+)?\*\d+(?:\.\d+)?)/);
+ if(dims){
+  const shape=s.match(/8 angles|Long Fiche|miniUSB|Bullet|USB \(|\bpin\b/i);
+  return dims[1]+(shape?' '+shape[0].replace(' (',''):'')
+ }
+ return s.match(/USB-C|microUSB|USB-2 3pin|Fiche large \d+mm|36pin.*15mm\)|40pin.*19mm\)|40pin Tablet st2|5pin\/TX300|FLAT ovale ZV6000/i)?.[0]||''
+}
+function plugDetails(r,all,choose){
+ const plug=plugName(r.specs);
+ if(!plug)return node('small','Fiche insuffisamment décrite · à vérifier');
+ const others=all.filter(x=>x.reference!==r.reference&&plugName(x.specs)===plug);
+ const box=node('details','');
+ const label=plug.replace('*',' × ');
+ box.append(node('summary','Fiche '+label+' · '+others.length+' autre'+(others.length===1?' référence':'s références')));
+ box.style.cssText='margin:8px 0;cursor:pointer;overflow-wrap:anywhere';
+ box.ontoggle=()=>{
+  if(!box.open||box.children.length>1)return;
+  box.append(node('p','Même indication de fiche uniquement. Compatibilité non confirmée. Vérifiez la fiche et les caractéristiques électriques du modèle.'));
+  for(const x of others){
+   const row=node('div','');row.style.cssText='padding:7px 0;border-top:1px solid #dbe3eb';
+   const pick=node(choose?'button':'strong',x.reference+' · '+x.brand);
+   if(choose){pick.type='button';pick.onclick=()=>choose(x.reference)}
+   row.append(pick,node('div',x.specs));
+   if(x.compatible_pcs.length)row.append(node('small','Modèles cités pour '+x.reference+' : '+x.compatible_pcs.join(', ')));
+   if(x.needs_review)row.append(node('div','Caractéristiques à vérifier'));
+   box.append(row)
+  }
+ };
+ return box
+}
 function chargerInfo(p){
  const info=document.createDocumentFragment();
  if(p.charger_reference)info.append(node('p','Référence chargeur · '+p.charger_reference));
@@ -525,8 +559,8 @@ function findCharger(term,rows,exact,card,option){
  if(!key){card.append(node('p','Saisissez une référence, une marque ou un modèle.'));return}
  const ref=chargerNeeds.find(r=>clean(r.reference)===key);
  const pc=!ref&&exact.length===1?exact[0]:null;
- const words=term.trim().split(/\s+/).map(clean);
- const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m)===clean(pc.label)):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
+ const words=plugText(term).trim().split(/\s+/).map(clean);
+ const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m.replace(/Iconia Tab /i,'Iconia '))===clean(pc.label.replace(/Iconia Tab /i,'Iconia '))):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
  if(ref||pc){
   needChoice=ref?ref.reference:pc.label;
   $('needActions').hidden=false;
@@ -544,7 +578,8 @@ function findCharger(term,rows,exact,card,option){
   more.remove();
   for(const r of matches.slice(start,start+12)){
    const tile=node('article','');tile.className='compatTile';
-   tile.append(node('strong',r.reference+' · '+r.brand),node('div',r.specs),node('div',r.compatible_pcs.join(', ')||'Modèle non précisé'));
+   tile.append(node('strong',r.reference+' · '+r.brand),node('div',r.specs),node('div',r.compatible_pcs.length?'Modèles cités ('+r.compatible_pcs.length+') · '+r.compatible_pcs.join(', '):'Modèle non précisé'));
+   tile.append(plugDetails(r,chargerNeeds,reference=>{finder.value=reference;renderNeed()}));
    if(r.charger_type)tile.append(node('small',r.charger_type));
    if(r.needs_review)tile.append(node('p','Caractéristiques à vérifier'));
    if(!ref){const pick=node('button','Choisir '+r.reference);pick.type='button';pick.onclick=()=>{finder.value=r.reference;renderNeed()};tile.append(pick)}
