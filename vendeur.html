@@ -43,7 +43,7 @@ body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:
 <small>Publications des autres boutiques · Heure d’Alger</small>
 <div id="noticeTabs"><button id="allPosts" aria-pressed="true">Toutes</button><button id="myPosts" aria-pressed="false">Correspondances</button><button id="myAlerts" aria-pressed="false">Mes alertes</button></div><div id="alerts"></div></section></div></div></main>
 <dialog id="modal"><form id="editor"><h2 id="title"></h2>
-<label>Nom de la pièce<input name="name" required maxlength="150"></label><label>Catégorie<select required name="category_id" id="category"></select></label>
+<label>Nom de la pièce<input name="name" required maxlength="150"></label><label>Catégorie<select required name="category_id" id="category"></select></label><fieldset id="chargerFields" hidden disabled style="grid-column:1/-1;min-width:0"><legend>Chargeur</legend><label>Référence du chargeur<input name="charger_reference" maxlength="150"></label><label>Type (facultatif)<select name="charger_type"><option value=""></option><option>Copie</option><option>Original</option></select></label></fieldset>
 <div class="pair"><label>Prix (DA)<input type="number" name="price" required min="0" step=".01"></label><label>Stock<input name="stock" type="number" min="0" required value="1"></label></div>
 <div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
@@ -93,6 +93,12 @@ async function endLogin(){
 }
 const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
+function chargerInfo(p){
+ const info=document.createDocumentFragment();
+ if(p.charger_reference)info.append(node('p','Référence chargeur · '+p.charger_reference));
+ if(p.charger_type)info.append(node('p','Type · '+p.charger_type));
+ return info
+}
 function pcBadges(refs,screen){
  const group=node('div','');group.className='pcBadges';
  if(refs?.length){
@@ -124,9 +130,15 @@ function pcSuggestions(rows){
 let rawPCRefs=[],checkedPCs=[];
 const refKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const knownRef=s=>rawPCRefs.find(p=>refKey(p.label)===refKey(s));
-const typeByName={'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
+const typeByName={'Chargeurs PC portable':'Chargeur','Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
 const pcKind=()=>typeByName[$('category').selectedOptions[0]?.textContent];
+function showCharger(){
+ const box=$('chargerFields');
+ box.hidden=box.disabled=pcKind()!=='Chargeur';
+ box.style.display=box.hidden?'none':'block'
+}
 function refOptions(){
+ showCharger();
  window.pcDisplay?.lookup(pcKind()==='Dalle'?$('refSearch').value:'',$('displayResult'));
  const words=refKey($('refSearch').value).split(' ');
  const found=checkedPCs.filter(p=>words.every(w=>refKey(p.label.replace(' Catalogue fournisseur ',' ')).includes(w)));
@@ -216,7 +228,7 @@ function draw(){
  const tile=node('div',label);tile.className='tile';tile.append(node('strong',count));s.append(tile)}
  const grid=$('mine');grid.replaceChildren();
  for(const p of items){
- if(![p.name,...(p.compatible_pcs||[])].some(v=>pcKey(v).includes(pcKey($('search').value)))||![true,p.published,!p.published,!p.stock][$('filter').selectedIndex])continue;
+ if(![p.name,p.charger_reference||'',p.charger_type||'',...(p.compatible_pcs||[])].some(v=>pcKey(v).includes(pcKey($('search').value)))||![true,p.published,!p.published,!p.stock][$('filter').selectedIndex])continue;
  const d=node('article','');thumbnail(d,p);
  const row=node('div','');row.className='row';
  const del=act('Supprimer',async()=>{
@@ -226,7 +238,7 @@ function draw(){
  catch{msg('Suppression non confirmée. Actualisez la page.');del.disabled=false}
  });del.className='danger';
  row.append(act('Modifier',()=>edit(p)),del);
- d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),pcBadges(p.compatible_pcs,[...$('category').options].some(o=>o.value===p.category_id&&o.textContent==='Dalles LCD et LED')),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
+ d.append(node('small',(p.published?'En ligne':'Brouillon')+' · '+(p.stock?'Stock : '+p.stock:'En rupture')),node('h3',p.name),chargerInfo(p),pcBadges(p.compatible_pcs,[...$('category').options].some(o=>o.value===p.category_id&&o.textContent==='Dalles LCD et LED')),node('strong',Number(p.price).toLocaleString('fr-DZ')+' DA'),row);grid.append(d)
  }
  if(!grid.children.length)grid.append(node('p',items.length?'Aucun résultat.':'Ajoutez votre première pièce.'))
 }
@@ -234,7 +246,7 @@ $('search').oninput=$('filter').onchange=draw;
 function preview(v){picture=v||'';$('preview').hidden=!validPhoto(v);if(validPhoto(v))$('preview').src=v;else $('preview').removeAttribute('src')}
 function edit(p){
  editor.reset();$('pcRefs').value=(p?.compatible_pcs||[]).join('\n');previewPCs();current=p;$('err').textContent='';$('title').textContent=p?'Modifier la pièce':'Nouvelle pièce';
- if(p)for(const k of ['name','category_id','price','stock','description','published'])editor.elements.namedItem(k).value=p[k]??'';
+ if(p)for(const k of ['name','category_id','price','stock','description','published','charger_reference','charger_type'])editor.elements.namedItem(k).value=p[k]??'';
  refOptions();previewPCs();preview(p?.image_url);$('url').value=picture.startsWith('http')?picture:'';modal.showModal()
 }
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>modal.close();
@@ -258,7 +270,10 @@ $('photo').onchange=async()=>{
 modal.oncancel=e=>{if(busy)e.preventDefault()};
 editor.onsubmit=async e=>{
  e.preventDefault();if(busy||$('save').disabled)return;
- const f=Object.fromEntries(new FormData(editor));f.name=f.name.trim();f.compatible_pcs=splitPCs(f.compatible_pcs);if(!validRefs(f,f.published==='true'))return;
+ const f=Object.fromEntries(new FormData(editor));f.name=f.name.trim();f.compatible_pcs=splitPCs(f.compatible_pcs);
+ f.charger_reference=pcKind()==='Chargeur'?f.charger_reference?.trim()||null:null;
+ f.charger_type=pcKind()==='Chargeur'?f.charger_type||null:null;
+ if(!validRefs(f,f.published==='true'))return;
  if(!f.name||(picture&&!validPhoto(picture)))return $('err').textContent='Vérifiez le nom et le lien de la photo.';
  Object.assign(f,{owner_id:owner,image_url:picture||null,price:Number(f.price),stock:Number(f.stock),published:f.published==='true',category_id:f.category_id||null});
  busy=true;$('save').disabled=$('cancel').disabled=true;
@@ -623,7 +638,7 @@ async function load(){
  if(!p?.active||p.portal_id!==portal||user.app_metadata?.role==='super_admin'){owner=null;if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('login').hidden=false;return msg('Compte suspendu ou lien associé à un autre vendeur. Demandez votre lien personnel.')}
  await getPCs();sellerModels();$('identity').textContent=p.display_name||user.email;$('shop').href='./?vendeur='+owner;
  const cats=await result(db.from('categories').select('id,name').order('name'));
- $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));
+ $('category').replaceChildren(new Option('Choisir une catégorie',''),...cats.map(c=>new Option(c.name,c.id)));showCharger();
  items=await result(db.from('products').select('*').eq('owner_id',owner).order('created_at',{ascending:false}));
  $('member').hidden=false;draw();startWatch();if(location.hash==='#needsPanel')showNeeds();else if(location.hash==='#noticePanel')openNotices('alerts');else sellerPage('sellerHome')
 }
