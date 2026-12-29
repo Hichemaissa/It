@@ -95,7 +95,7 @@ header{padding:12px 16px}header strong{font-size:20px}#adminNeedForm{padding:11p
 <div id="fitPicker" hidden><label id="fitLabel" for="supplierRef">Compatibilité PC</label>
 <div class="fit-search"><input id="supplierRef" type="search" autocomplete="off" maxlength="150" placeholder="Modèle PC ou référence"><button type="button" id="supplierLookup">Rechercher</button></div>
 <div id="supplierMatches" aria-live="polite"></div></div><textarea hidden id="pcRefs" name="compatible_pcs"></textarea>
-<div id="displayResult" aria-live="polite"></div><div id="refNotice" role="status"></div><div id="pcPreview" aria-live="polite"></div></div><textarea name="description" placeholder="Description et contact"></textarea><input name="image_url" type="url" placeholder="URL de la photo"><button>Publier</button></form></section><section id="productsPanel" hidden><h2>Pièces et annonces</h2><div class="toolbar"><input id="searchProducts" placeholder="Rechercher une pièce" oninput="filterProducts()"><select aria-label="État du stock" id="stockView" onchange="filterProducts()"><option value="all">Tous les états</option><option value="live">Disponibles</option><option value="empty">En rupture</option><option value="draft">Non publiées</option></select><button onclick="showPanel('publishPanel')">Nouvelle pièce</button></div><details id="chargerAdmin"><summary>Catalogue des chargeurs · Références et types</summary><input type="search" id="chargerFind" placeholder="Référence, marque, modèle"><div id="chargerList"></div></details><p class="muted" role="status" id="opCount"></p><div id="all" class="grid"></div></section><section id="usersPanel" hidden><h2>Utilisateurs</h2><p>Chaque vendeur dispose de son propre lien de connexion. Transmettez-le en privé.</p><details id="newAccount"><summary>＋ Ajouter un utilisateur</summary>
+<div id="displayResult" aria-live="polite"></div><div id="refNotice" role="status"></div><div id="pcPreview" aria-live="polite"></div></div><textarea name="description" placeholder="Description et contact"></textarea><input name="image_url" type="url" placeholder="URL de la photo"><button>Publier</button></form></section><section id="productsPanel" hidden><h2>Pièces et annonces</h2><div class="toolbar"><input id="searchProducts" placeholder="Rechercher une pièce" oninput="filterProducts()"><select aria-label="État du stock" id="stockView" onchange="filterProducts()"><option value="all">Tous les états</option><option value="live">Disponibles</option><option value="empty">En rupture</option><option value="draft">Non publiées</option></select><button onclick="showPanel('publishPanel')">Nouvelle pièce</button></div><details id="chargerAdmin"><summary>Catalogue des chargeurs · Références et types</summary><input type="search" id="chargerFind" placeholder="Référence, marque, modèle"><div id="chargerList"></div></details><details style="padding:12px;border:1px solid #c8d9e2;border-radius:12px"><summary style="cursor:pointer;font-weight:700">Qualité des données · Annonces chargées</summary><p id="qaCount"></p><select id="qaFilter" aria-label="Vérification technique" onchange="filterProducts()"><option value="">Toutes les annonces</option><option value="issue">Conflits à contrôler</option><option value="missing">Informations à compléter</option><option value="dup">Références ou titres répétés</option></select><p>Une même pièce peut être proposée par plusieurs vendeurs. Aucune fusion automatique.</p></details><p class="muted" role="status" id="opCount"></p><div id="all" class="grid"></div></section><section id="usersPanel" hidden><h2>Utilisateurs</h2><p>Chaque vendeur dispose de son propre lien de connexion. Transmettez-le en privé.</p><details id="newAccount"><summary>＋ Ajouter un utilisateur</summary>
 <form id="accountForm" method="post">
 <label>Nom complet<input required name="name" maxlength="80" autocomplete="off"></label>
 <label>Adresse e-mail<input required name="email" type="email" maxlength="254" autocomplete="off"></label>
@@ -136,7 +136,7 @@ header{padding:12px 16px}header strong{font-size:20px}#adminNeedForm{padding:11p
 <label for="catPreset">Illustration par défaut</label><select id="catPreset"></select>
 <button type="button" id="catReset">Restaurer l’image par défaut</button></div></div>
 <button id="catSave">Ajouter</button><button type="button" id="catCancel" hidden>Annuler</button></form>
-<p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="./category-photos.js"></script><link rel="stylesheet" href="./pc-compatibility.css?v=6f5fbbed9c"><script src="./pc-compatibility.js?v=de84cbb857"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<p id="catNote" role="status"></p><input id="catSearch" type="search" aria-label="Rechercher une catégorie" placeholder="Rechercher une catégorie"><div id="categoryList"></div></section></div></div></main><script src="./category-photos.js"></script><link rel="stylesheet" href="./pc-compatibility.css?v=6f5fbbed9c"><script src="./smart-parts.js?v=1"></script><script src="./pc-compatibility.js?v=smart1"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sessionKey='it-market-admin-remember';
 let db=null, persistentClient=null, temporaryClient=null, leaving=false;
 function savedLogin(){
@@ -348,6 +348,7 @@ function validRefs(f,published){
  f.compatible_pcs=f.compatible_pcs.map(x=>knownRef(x).label);return true
 }
 function checkNeed(q){
+ q=OPSmart.alias(q);
  if(q.startsWith('Chargeur ')&&chargerNeeds?.some(r=>r.reference===q.slice(9)))return q;
  const name=q.trim().replace(/\s+/g,' ').replace(/^(?:calavier|clavieer|clavvier|clavire|clavie|claviers?|keyboard)\b/i,'Clavier').replace(/^(?:batteries?|battery)\b/i,'Batterie').replace(/^(?:coques?|carcasses?|châssis|chassis)\b/i,'Carcasse');
  const match=name.match(/^(Clavier|Batterie|Carcasse|Dalle|Chargeur)(?: (.+))?$/);
@@ -424,13 +425,30 @@ const tabs=[['overview','Tableau de bord'],['productsPanel','Pièces'],['publish
  field.oninput=()=>showChargerList(host,data.filter(r=>plugText(field.value).trim().toLowerCase().split(/\s+/).every(t=>[r.reference,r.brand,r.specs,...r.compatible_pcs,r.charger_type||''].join(' ').toLowerCase().includes(t))),true,data);
  field.oninput()
 };
+function auditParts(){
+ const rows=[...$('all').children],seen=new Map();let issues=0,missing=0,dup=0;
+ for(const el of rows){
+  const q=OPSmart.analyze(el.dataset.partText),id=OPSmart.normalize(el.dataset.partRef||q.ref||el.dataset.partTitle);
+  el.dataset.qaKey=id;if(id)seen.set(id,(seen.get(id)||0)+1)
+  const notes=[...q.issues];el.dataset.qa=q.issues.length?'issue ':'';
+  if(q.issues.length)issues++
+  if(q.missing.length||!q.kind){missing++;el.dataset.qa+='missing ';notes.push(q.kind?'À compléter : '+q.missing.join(', '):'Type non identifié dans le texte')}
+  const note=document.createElement('small');note.className='partAudit';note.style.cssText='display:block;color:#8a4905;padding:6px;overflow-wrap:anywhere';note.textContent=notes.join(' · ');el.append(note)
+ }
+ for(const el of rows){
+  const n=seen.get(el.dataset.qaKey),note=el.querySelector('.partAudit')
+  if(n>1){el.dataset.qa+='dup';dup++;note.textContent+=(note.textContent?' · ':'')+n+' annonces similaires'}
+  if(!note.textContent)note.remove()
+ }
+ $('qaCount').textContent=rows.length+' annonces · '+issues+' avec conflit · '+missing+' incomplètes · '+dup+' similaires'
+}
 function filterProducts(){
  const state=$('stockView').value;
  const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const words=clean($('searchProducts').value).trim().split(/\s+/);let total=0;
+ const words=clean(OPSmart.alias($('searchProducts').value)).trim().split(/\s+/);let total=0;
  for(const el of $('all').children){
   const content=clean(el.dataset.search||el.textContent);
-  el.hidden=(state!=='all'&&el.dataset.state!==state)||!words.every(w=>content.includes(w));
+  el.hidden=!String(el.dataset.qa||'').includes($('qaFilter').value)||(state!=='all'&&el.dataset.state!==state)||!words.every(w=>content.includes(w));
   if(!el.hidden)total++
  }
  $('opCount').textContent=total?total+' / '+$('all').children.length+' pièces':'Aucune pièce trouvée'
@@ -590,7 +608,8 @@ function findCharger(term,rows,exact,card,option){
  const ref=chargerNeeds.find(r=>clean(r.reference)===key);
  const pc=!ref&&exact.length===1?exact[0]:null;
  const words=plugText(term).trim().split(/\s+/).map(clean);
- const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m.replace(/Iconia Tab /i,'Iconia '))===clean(pc.label.replace(/Iconia Tab /i,'Iconia '))):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
+ const spec=OPSmart.analyze('Chargeur '+term);
+ const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m.replace(/Iconia Tab /i,'Iconia '))===clean(pc.label.replace(/Iconia Tab /i,'Iconia '))):Object.keys(spec.f).length?OPSmart.match(spec,[r.reference,r.brand,r.specs].join(' '),r.compatible_pcs||[],'Chargeur'):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
  if(ref||pc){
   needChoice=ref?ref.reference:pc.label;
   $('needActions').hidden=false;
@@ -1028,7 +1047,7 @@ $('catForm').onsubmit=e=>{
 async function publish(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.compatible_pcs=splitPCs(f.compatible_pcs);
  f.charger_reference=pcKind()==='Chargeur'?f.charger_reference?.trim().toUpperCase()||null:null;
  f.charger_type=pcKind()==='Chargeur'?f.charger_type||null:null;
- if(!validRefs(f,true))return;f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}async function load(){const {data:{user}}=await db.auth.getUser();const ok=user?.app_metadata?.role==='super_admin';$('member').hidden=!ok;$('login').hidden=!!ok;if(!ok){clearAdminWatch();formAccount.reset();$('users').replaceChildren();if(user){if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('status').textContent='Accès administrateur requis.'}return}await getPCs();await categories();const {data:p,error}=await db.from('products').select('id,name,description,charger_reference,charger_type,compatible_pcs,stock,price,owner_id,category_id,published,created_at');report(error);$('all').replaceChildren(...(p||[]).map(p=>{const d=card(p);d.dataset.state=opState(p);d.dataset.search=[p.name,p.description,p.charger_reference,p.charger_type,...(p.compatible_pcs||[])].join(' ');
+ if(!validRefs(f,true))return;f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}async function load(){const {data:{user}}=await db.auth.getUser();const ok=user?.app_metadata?.role==='super_admin';$('member').hidden=!ok;$('login').hidden=!!ok;if(!ok){clearAdminWatch();formAccount.reset();$('users').replaceChildren();if(user){if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('status').textContent='Accès administrateur requis.'}return}await getPCs();await categories();const {data:p,error}=await db.from('products').select('id,name,description,charger_reference,charger_type,compatible_pcs,stock,price,owner_id,category_id,published,created_at');report(error);$('all').replaceChildren(...(p||[]).map(p=>{const d=card(p);d.dataset.state=opState(p);d.dataset.partTitle=p.name||'';d.dataset.partRef=p.charger_reference||'';d.dataset.partText=[p.name,p.description,p.charger_type].filter(Boolean).join(' ');d.dataset.search=[p.name,p.description,p.charger_reference,p.charger_type,...(p.compatible_pcs||[])].join(' ');
  if(p.category_id==='868d9307-9e11-47e4-b4f5-a9f551239a43'){
   const ref=document.createElement('input'),kind=document.createElement('select');
   ref.placeholder='Référence du chargeur';ref.value=p.charger_reference||'';ref.maxLength=150;
@@ -1071,7 +1090,7 @@ async function publish(e){e.preventDefault();const f=Object.fromEntries(new Form
  const link=node('a','Voir la boutique');link.href=shop;link.target='_blank';link.rel='noopener';
  const del=button('Supprimer définitivement',()=>deleteSeller(u,del));del.style.background='#a52630';
  d.append(node('br',''),link,button('Copier le lien public',e=>copyLink(shop,e.currentTarget)),del);
- d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}opSummary(error?null:p||[]);stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications non lues',ne?'—':(adminCache?.[0]||n||[]).filter(x=>!x.read&&x.actor_id!==user.id).length]]);if(ue||ne)report(ue||ne);filterProducts();filterUsers();return !ue&&Array.isArray(u)}
+ d.append(button(u.active?'Suspendre':'Activer',async()=>{const {error}=await db.from('profiles').update({active:!u.active}).eq('id',u.id);if(error){notice.textContent=error.message;return}await load()}));return d}));const {data:n,error:ne}=await db.from('notifications').select('*').order('created_at',{ascending:false});if(ne)$('alerts').replaceChildren(node('p','Notifications indisponibles. Réessayez.'));else{watchingAdmin=user.id;loadModels();await syncAdminWatch(true,[n||[],p||[],u||[],catRows])}opSummary(error?null:p||[]);stats([['Pièces',error?'—':(p||[]).length],['Utilisateurs',ue?'—':(u||[]).length],['Actifs',ue?'—':(u||[]).filter(x=>x.active).length],['Catégories',$('categoryList').children.length],['Notifications non lues',ne?'—':(adminCache?.[0]||n||[]).filter(x=>!x.read&&x.actor_id!==user.id).length]]);if(ue||ne)report(ue||ne);auditParts();filterProducts();filterUsers();return !ue&&Array.isArray(u)}
 window.addEventListener('pageshow',e=>{if(e.persisted){$('member').hidden=true;location.reload()}});
 async function restoreLogin(){
  if(!window.supabase){$('status').textContent='Service indisponible. Actualisez la page.';return}

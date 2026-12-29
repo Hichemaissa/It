@@ -66,7 +66,7 @@ body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:
 <img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
-<link rel="stylesheet" href="./pc-compatibility.css?v=6f5fbbed9c"><script src="./pc-compatibility.js?v=de84cbb857"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<link rel="stylesheet" href="./pc-compatibility.css?v=6f5fbbed9c"><script src="./smart-parts.js?v=1"></script><script src="./pc-compatibility.js?v=smart1"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
 const portal=new URLSearchParams(location.search).get('espace');
 const sessionKey='onpeace-vendeur-'+portal;
@@ -243,6 +243,7 @@ function validRefs(f,published){
  f.compatible_pcs=f.compatible_pcs.map(x=>knownRef(x)?.label||x);return true
 }
 function checkNeed(q){
+ q=OPSmart.alias(q);
  if(q.startsWith('Chargeur ')&&chargerNeeds?.some(r=>r.reference===q.slice(9)))return q;
  const name=q.trim().replace(/\s+/g,' ').replace(/^(?:calavier|clavieer|clavvier|clavire|clavie|claviers?|keyboard)\b/i,'Clavier').replace(/^(?:batteries?|battery)\b/i,'Batterie').replace(/^(?:coques?|carcasses?|châssis|chassis)\b/i,'Carcasse');
  const match=name.match(/^(Clavier|Batterie|Carcasse|Dalle|Chargeur)(?: (.+))?$/);
@@ -614,7 +615,8 @@ function findCharger(term,rows,exact,card,option){
  const ref=chargerNeeds.find(r=>clean(r.reference)===key);
  const pc=!ref&&exact.length===1?exact[0]:null;
  const words=plugText(term).trim().split(/\s+/).map(clean);
- const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m.replace(/Iconia Tab /i,'Iconia '))===clean(pc.label.replace(/Iconia Tab /i,'Iconia '))):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
+ const spec=OPSmart.analyze('Chargeur '+term);
+ const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m.replace(/Iconia Tab /i,'Iconia '))===clean(pc.label.replace(/Iconia Tab /i,'Iconia '))):Object.keys(spec.f).length?OPSmart.match(spec,[r.reference,r.brand,r.specs].join(' '),r.compatible_pcs||[],'Chargeur'):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
  if(ref||pc){
   needChoice=ref?ref.reference:pc.label;
   $('needActions').hidden=false;presentStock();

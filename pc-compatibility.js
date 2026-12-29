@@ -10,7 +10,7 @@ const prefixes=[
  ['Chargeur',/^(?:chargeurs?|شارجر)/i]
 ];
 function parse(raw){
- let term=String(raw||'').trim(),kind='';
+ let term=OPSmart.alias(raw).trim().replace(/^(?:calavier|clavire|clavvier)\b/i,'Clavier').replace(/^شاحن/,'Chargeur').replace(/^charger\b/i,'Chargeur'),kind='';
  for(const [name,re] of prefixes){
   const start=term.match(re);
   if(!start)continue;
@@ -73,7 +73,12 @@ function find(guide,{kind,term,model,reference}){
  }
  if(exact.length)return {rows:[],models:exact,refs:byRef};
  const models=[...new Set(scope.flatMap(row=>row.compatible_pcs))].filter(v=>includesWords(v,term));
- const refs=scope.filter(r=>key(r.reference).includes(q));
+ const spec=OPSmart.analyze((kind||'')+' '+term);
+ const refs=scope.filter(r=>key(r.reference).includes(q)||OPSmart.match(spec,r.reference+' '+r.details,r.compatible_pcs,r.kind)===true);
+ if(!refs.length&&!models.length&&term.length>=6) {
+ const candidates=[...new Set(scope.flatMap(r=>r.compatible_pcs))].filter(v=>OPSmart.near(v,term)).slice(0,6)
+ if(candidates.length)return {rows:[],models:candidates,suggest:true}
+ }
  return {rows:[],models,refs}
 }
 function el(tag,cls,text){
@@ -151,7 +156,7 @@ function paint(host,result,opts){
   const types=[...new Set(rows.map(r=>r.kind))];
   panel.append(el('div','fit-note',types.length===1?notes[types[0]]:'Plusieurs versions existent. Comparez la référence et les connecteurs avec la pièce d’origine.'))
  }else if(models.length||refs.length){
-  panel.append(el('div','fit-note','Précisez le modèle du PC ou la référence de la pièce.'));
+  panel.append(el('div','fit-note',result.suggest?'Orthographe proche · Sélectionnez le modèle exact.':'Précisez le modèle du PC ou la référence de la pièce.'));
   const list=el('div','fit-models');
   more(list,refs.length+models.length,i=>{
    if(i<refs.length){
