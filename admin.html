@@ -20,7 +20,7 @@
 .catFrame img,#categoryList .catFrame img{display:block;object-fit:contain;width:100%;height:100%;max-width:100%;max-height:100%;margin:0}
 #categoryList .entry>div:first-child{display:flex;align-items:center;gap:12px;min-width:0}#categoryList .entry small{display:block}
 #catImageNote{display:block;color:#475569}#catCancel[hidden]{display:none}
-.compatTile{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:14px;margin:10px 0;color:#172b40}.compatHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.compatHead strong{font-size:1.25rem;color:#14547a}.compatHead small{font-size:.75rem;color:#526579}.compatModels{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.compatModels span{border:1px solid #dbe3ec;background:#f4f7fa;border-radius:7px;padding:6px 9px;font-size:.85rem}.compatModels .compatSelected{background:#e3f4e9;color:#166534;border-color:#91c9a4;font-weight:700}.side #menu [data-panel="alertsPanel"]{display:flex;align-items:center;justify-content:space-between;gap:8px}.notificationBadge{display:inline-flex;align-items:center;justify-content:center;background:#d7263d;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;min-width:22px;min-height:22px;box-sizing:border-box;font-variant-numeric:tabular-nums;flex:none}.notificationBadge:empty{display:none}@media(max-width:760px){.side #menu [data-panel="alertsPanel"]{display:inline-flex}}</style><header><strong>On Peace</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
+.compatTile{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:14px;margin:10px 0;color:#172b40}.compatHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.compatHead strong{font-size:1.25rem;color:#14547a}.compatHead small{font-size:.75rem;color:#526579}.compatModels{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.compatModels span{border:1px solid #dbe3ec;background:#f4f7fa;border-radius:7px;padding:6px 9px;font-size:.85rem}.compatModels .compatSelected{background:#e3f4e9;color:#166534;border-color:#91c9a4;font-weight:700}.side #menu [data-panel="alertsPanel"]{display:flex;align-items:center;justify-content:space-between;gap:8px}.notificationBadge{display:inline-flex;align-items:center;justify-content:center;background:#d7263d;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;min-width:22px;min-height:22px;box-sizing:border-box;font-variant-numeric:tabular-nums;flex:none}.notificationBadge:empty{display:none}@media(max-width:760px){.side #menu [data-panel="alertsPanel"]{display:inline-flex}}</style><header><strong>On Peace</strong></header><main><p id="status" role="status"></p><h1>Administration</h1><form id="login" hidden method="post"><h2>Connexion</h2><input name="email" type="email" autocomplete="username" required placeholder="E-mail"><input name="password" type="password" autocomplete="current-password" required placeholder="Mot de passe"><label class="rememberRow"><input id="remember" type="checkbox" aria-describedby="privateDevice">Se souvenir de moi</label><small id="privateDevice" class="privateDevice">Uniquement sur votre appareil personnel.</small><button>Connexion</button></form><div id="member" hidden><aside class="side"><strong>SUPER ADMIN</strong><nav id="menu" aria-label="Administration"></nav><button onclick="logout()">Déconnexion</button></aside><div class="panel"><section id="overview"><h2>Tableau de bord</h2><p class="muted">Vue générale de la plateforme</p><div id="stats" class="stats"></div><button onclick="load()">Actualiser les données</button></section><section id="publishPanel" hidden><form onsubmit="publish(event)"><h2>Publier une pièce</h2><input name="name" required placeholder="Nom de la pièce"><select required id="category" name="category_id"></select><fieldset id="chargerFields" hidden disabled style="grid-column:1/-1;min-width:0"><legend>Chargeur</legend><label>Référence du chargeur<input name="charger_reference" maxlength="150"></label><label>Type (facultatif)<select name="charger_type"><option value=""></option><option>Copie</option><option>Original</option></select></label></fieldset><input name="price" type="number" min="0" required placeholder="Prix DA"><input name="stock" type="number" min="0" required placeholder="Quantité"><div style="grid-column:1/-1;width:100%;min-width:0"><label for="refSearch"><strong>Références des PC compatibles</strong></label>
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
@@ -100,6 +100,12 @@ async function endLogin(){
 }
 const $=id=>document.getElementById(id);
 function pcKey(s){return s.toLowerCase().replace(/[\s‐‑–—_-]+/g,'')}
+function chargerInfo(p){
+ const info=document.createDocumentFragment();
+ if(p.charger_reference)info.append(node('p','Référence chargeur · '+p.charger_reference));
+ if(p.charger_type)info.append(node('p','Type · '+p.charger_type));
+ return info
+}
 function pcBadges(refs,screen){
  const group=node('div','');group.className='pcBadges';
  if(refs?.length){
@@ -131,9 +137,15 @@ function pcSuggestions(rows){
 let rawPCRefs=[],checkedPCs=[];
 const refKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const knownRef=s=>rawPCRefs.find(p=>refKey(p.label)===refKey(s));
-const typeByName={'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
+const typeByName={'Chargeurs PC portable':'Chargeur','Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
 const pcKind=()=>typeByName[$('category').selectedOptions[0]?.textContent];
+function showCharger(){
+ const box=$('chargerFields');
+ box.hidden=box.disabled=pcKind()!=='Chargeur';
+ box.style.display=box.hidden?'none':'block'
+}
 function refOptions(){
+ showCharger();
  window.pcDisplay?.lookup(pcKind()==='Dalle'?$('refSearch').value:'',$('displayResult'));
  const words=refKey($('refSearch').value).split(' ');
  const found=checkedPCs.filter(p=>words.every(w=>refKey(p.label).includes(w)));
@@ -580,7 +592,7 @@ async function syncAdminWatch(force=false,initial=null){
  try{
  const queries=initial?[]:[
  db.from('notifications').select('*').order('created_at',{ascending:false}),
- db.from('products').select('id,name,description,compatible_pcs,stock,price,owner_id,category_id,published,created_at'),
+ db.from('products').select('id,name,description,charger_reference,charger_type,compatible_pcs,stock,price,owner_id,category_id,published,created_at'),
  db.from('profiles').select('id,display_name,active'),db.from('categories').select('id,name')];
  const [mine,...lists]=await Promise.all([db.from('seller_needs').select('id,query').eq('owner_id',watchingAdmin).order('created_at',{ascending:false}),...queries]);
  if(epoch!==watchEpoch)return;
@@ -656,7 +668,7 @@ async function refreshAlerts(){
  finally{b.disabled=false;b.textContent='Actualiser'}
 }
 $('refreshAlerts').onclick=refreshAlerts;
-function card(p){const d=node('article','');d.className='card';thumbnail(d,p);d.append(node('h3',p.name),pcBadges(p.compatible_pcs,[...$('category').options].some(o=>o.value===p.category_id&&o.textContent==='Dalles LCD et LED')),node('p',p.description||''),node('p',p.price+' DA'),node('p','Stock : '+p.stock));return d}function button(t,fn){const b=node('button',t);b.onclick=fn;return b}async function remove(p){if(confirm('Supprimer ?')){const {error}=await db.from('products').delete().eq('id',p.id);report(error);await load()}}let editing=null,catBusy=false,catRows=[];
+function card(p){const d=node('article','');d.className='card';thumbnail(d,p);d.append(node('h3',p.name),chargerInfo(p),pcBadges(p.compatible_pcs,[...$('category').options].some(o=>o.value===p.category_id&&o.textContent==='Dalles LCD et LED')),node('p',p.description||''),node('p',p.price+' DA'),node('p','Stock : '+p.stock));return d}function button(t,fn){const b=node('button',t);b.onclick=fn;return b}async function remove(p){if(confirm('Supprimer ?')){const {error}=await db.from('products').delete().eq('id',p.id);report(error);await load()}}let editing=null,catBusy=false,catRows=[];
 
 let catPhoto=null,photoVersion=0,processingPhoto=false;
 const presets=['Carte mère','Processeur','Mémoire RAM','SSD','Carte graphique','Alimentation','Batterie','Chargeur','Dalle','Clavier','Refroidissement','Coque'];
@@ -711,7 +723,7 @@ async function categories(){
  if(error){$('catNote').textContent='Chargement impossible. Actualisez les données.';return}
  catRows=data;
  const previous=$('category').value;
- $('category').replaceChildren(...data.map(c=>new Option(c.name,c.id)));
+ $('category').replaceChildren(...data.map(c=>new Option(c.name,c.id)));showCharger();
  if(data.some(c=>c.id===previous))$('category').value=previous;
  $('categoryList').replaceChildren(...data.map(c=>{
  const d=node('div',''),info=node('div',''),actions=node('div','');
@@ -746,7 +758,22 @@ $('catForm').onsubmit=e=>{
  if(catRows.some(c=>c.id!==editing?.id&&c.name.trim().toLowerCase()===name.toLowerCase()))return $('catNote').textContent='Ce nom existe déjà.';
  return catWrite(editing,name)
 };
-async function publish(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.compatible_pcs=splitPCs(f.compatible_pcs);if(!validRefs(f,true))return;f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}async function load(){const {data:{user}}=await db.auth.getUser();const ok=user?.app_metadata?.role==='super_admin';$('member').hidden=!ok;$('login').hidden=!!ok;if(!ok){clearAdminWatch();formAccount.reset();$('users').replaceChildren();if(user){if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('status').textContent='Accès administrateur requis.'}return}await getPCs();await categories();const {data:p,error}=await db.from('products').select('id,name,description,compatible_pcs,stock,price,owner_id,category_id,published,created_at');report(error);$('all').replaceChildren(...(p||[]).map(p=>{const d=card(p);d.append(button('Supprimer',()=>remove(p)));return d}));const {data:u,error:ue}=await db.from('profiles').select('*');$('users').replaceChildren(...(u||[]).map(u=>{const d=node('div',(u.display_name||u.id)+' — '+(u.active?'Actif':'Suspendu'));d.className='entry';if(u.id===user.id){d.append(node('strong',' · Votre compte administrateur'));return d}
+async function publish(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.compatible_pcs=splitPCs(f.compatible_pcs);
+ f.charger_reference=pcKind()==='Chargeur'?f.charger_reference?.trim()||null:null;
+ f.charger_type=pcKind()==='Chargeur'?f.charger_type||null:null;
+ if(!validRefs(f,true))return;f.price=Number(f.price);f.stock=Number(f.stock);f.category_id=f.category_id||null;const {error}=await db.from('products').insert(f);report(error);if(!error){e.target.reset();await load()}}async function load(){const {data:{user}}=await db.auth.getUser();const ok=user?.app_metadata?.role==='super_admin';$('member').hidden=!ok;$('login').hidden=!!ok;if(!ok){clearAdminWatch();formAccount.reset();$('users').replaceChildren();if(user){if(db===persistentClient)clearRemembered();await db.auth.signOut({scope:'local'});$('status').textContent='Accès administrateur requis.'}return}await getPCs();await categories();const {data:p,error}=await db.from('products').select('id,name,description,charger_reference,charger_type,compatible_pcs,stock,price,owner_id,category_id,published,created_at');report(error);$('all').replaceChildren(...(p||[]).map(p=>{const d=card(p);
+ if(p.category_id==='868d9307-9e11-47e4-b4f5-a9f551239a43'){
+  const ref=document.createElement('input'),kind=document.createElement('select');
+  ref.placeholder='Référence du chargeur';ref.value=p.charger_reference||'';ref.maxLength=150;
+  kind.setAttribute('aria-label','Type de chargeur');
+  for(const choice of ['','Copie','Original'])kind.add(new Option(choice,choice));
+  kind.value=p.charger_type||'';
+  d.append(ref,kind,button('Enregistrer le chargeur',async()=>{
+   const {error}=await db.from('products').update({charger_reference:ref.value.trim()||null,charger_type:kind.value||null}).eq('id',p.id).select('id').single();
+   if(error)report(error);else await load()
+  }))
+ }
+ d.append(button('Supprimer',()=>remove(p)));return d}));const {data:u,error:ue}=await db.from('profiles').select('*');$('users').replaceChildren(...(u||[]).map(u=>{const d=node('div',(u.display_name||u.id)+' — '+(u.active?'Actif':'Suspendu'));d.className='entry';if(u.id===user.id){d.append(node('strong',' · Votre compte administrateur'));return d}
  const shop='./?vendeur='+u.id;
  const access='./vendeur.html?espace='+u.portal_id;
  const copy=button('Copier le lien de connexion',e=>copyLink(access,e.currentTarget));
