@@ -253,9 +253,14 @@ const records={
   "version": ""
  },
  "Dell Latitude 3301": {
-  "source": null,
-  "options": [],
-  "version": ""
+  "size": "13,3″",
+  "version": "",
+  "common": "60 Hz",
+  "options": [
+   "FHD · 300 nits · 166 ppp",
+   "HD · 220 nits · 118 ppp"
+  ],
+  "source": "https://www.dell.com/support/manuals/fr-be/latitude-13-3301-laptop/latitude_3301_setupspecs/display?guid=guid-dff957f3-ff2d-4fe8-82bd-8f0f8278fa71&lang=en-us"
  },
  "Dell Latitude 3310": {
   "source": "https://www.dell.com/en-ie/shop/parts/apd/dell-338-cm-133-lcd-notebook-screen/p8mr0/p8mr0",
@@ -301,9 +306,15 @@ const records={
   "version": ""
  },
  "Dell Latitude 3430": {
-  "source": null,
-  "options": [],
-  "version": ""
+  "size": "14″",
+  "version": "",
+  "common": "60 Hz",
+  "options": [
+   "1366 × 768 · TN · 220 nits · non tactile",
+   "1920 × 1080 · WVA · 250 nits · non tactile",
+   "1920 × 1080 · WVA · 300 nits · tactile"
+  ],
+  "source": "https://www.dell.com/support/manuals/fr-be/latitude-14-3430-laptop/latitude_3430_setup-and-specifications_a00/display?guid=guid-5579fc11-9b22-44fa-ba0d-ae67ba34e9f8&lang=en-us"
  },
  "Dell Latitude 3440": {
   "source": "https://www.dell.com/support/manuals/pl-pl/latitude-14-3440-laptop/latitude_3440_ss/wy%C5%9Bwietlacz?guid=guid-b95863c6-ee3b-4e9d-88fc-bce2b2f96aa2&lang=po-pl",
@@ -335,9 +346,15 @@ const records={
   "size": "15,6″"
  },
  "Dell Latitude 3530": {
-  "source": null,
-  "options": [],
-  "version": ""
+  "size": "15,6″",
+  "version": "",
+  "common": "60 Hz",
+  "options": [
+   "1366 × 768 · TN · 220 nits · non tactile",
+   "1920 × 1080 · WVA · 250 nits · non tactile",
+   "1920 × 1080 · WVA · 250 nits · tactile"
+  ],
+  "source": "https://www.dell.com/support/manuals/fr-be/latitude-15-3530-laptop/latitude-3530-setup-and-specifications/display?guid=guid-5579fc11-9b22-44fa-ba0d-ae67ba34e9f8&lang=en-us"
  },
  "Dell Latitude 3540": {
   "source": "https://www.dell.com/en-gb/shop/parts/apd/dell-396-cm-156-lcd-notebook-screen/k1rfc/k1rfc",
@@ -640,9 +657,18 @@ const records={
   "size": "14″"
  },
  "Dell Latitude 7430": {
-  "source": null,
-  "options": [],
-  "version": ""
+  "size": "14″",
+  "version": "",
+  "common": "WVA · 60 Hz",
+  "options": [
+   "Portable · FHD · 250 nits · non tactile",
+   "Portable · FHD · 400 nits · non tactile · SLP",
+   "Portable · FHD · 300 nits · tactile",
+   "Portable · FHD · 300 nits · tactile SafeScreen",
+   "Portable · UHD 3840 × 2160 · 400 nits · non tactile",
+   "2-en-1 · FHD · 300 nits · tactile · Gorilla Glass 6 DXC"
+  ],
+  "source": "https://www.dell.com/support/manuals/fr-be/latitude-14-7430-2-in-1-laptop/lat-7430_sg-specs/display?guid=guid-04baa64c-b129-4ad6-a6d7-fa1535101096&lang=en-us"
  },
  "Dell Latitude 7440": {
   "source": "https://www.dell.com/en-gb/shop/parts/apd/dell-356-cm-14-lcd-notebook-screen/3t9gn/3t9gn",
@@ -752,9 +778,14 @@ const records={
   "version": ""
  },
  "Dell Latitude 9510": {
-  "source": null,
-  "options": [],
-  "version": ""
+  "size": "15″",
+  "version": "",
+  "common": "WVA · 60 Hz",
+  "options": [
+   "1920 × 1080 · 400 nits · non tactile",
+   "1920 × 1080 · 400 nits · tactile"
+  ],
+  "source": "https://www.dell.com/support/manuals/fr-be/latitude-15-9510-2-in-1-laptop/9510_ss/display?guid=guid-b03bff3d-55b9-4a81-8af0-0308b7b8368d&lang=en-us"
  },
  "Dell Latitude 9520": {
   "source": "https://www.dell.com/support/manuals/nl-be/latitude-15-9520-2-in-1-laptop/latitude_9520_setupspecs/beeldscherm?guid=guid-ef867793-c660-47a9-b1df-ae761dbbda60&lang=nl-nl",

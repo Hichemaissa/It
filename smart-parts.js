@@ -16,12 +16,13 @@ function analyze(raw){
  set('range',+lo+'–'+ +hi+' V');if(amps)set('A',+amps);return ' '
  }).replace(/\b(\d{1,2}(?:\.\d+)?)\s*v?\s*\/\s*(\d{1,2}(?:\.\d+)?)\s*a?(?=\s|$)/g,(m,v,a)=>{if(+v<5||+v>50||+a>20||+a<=0||(!kind&&!a.includes('.')&&!s.match(/\d\s*(?:[wW]\b|[x*×])/))||kind&&kind!=='Chargeur')return m;set('V',+v);set('A',+a);return ' '})
  .replace(/\b(\d+(?:\.\d+)?)\s*[x*×]\s*(\d+(?:\.\d+)?)(?:\s*mm)?(?![\d.])/g,(m,x,y)=>{if(+x>=640&&+y>=320)set('resolution',+x+'×'+ +y);else if(+x<=25&&+y<+x&&+y>0)set('plug',+x+'×'+ +y+' mm');else return m;return ' '})
- .replace(/(\d+(?:\.\d+)?)\s*(wh|hz|v|a|w|pins?|broches?|pouces?|inch(?:es)?|go|gb)(?![a-z])/g,(m,n,u,offset,t)=>{if(offset&&/[a-z]/.test(t[offset-1])&&!/\d[va]$/.test(t.slice(0,offset)))return m;set(({v:'V',a:'A',w:'W',wh:'Wh',hz:'hz',go:'capacity',gb:'capacity'})[u]||(/^(pin|broch)/.test(u)?'pins':'screen'),+n);return ' '})
+ .replace(/(\d+(?:\.\d+)?)\s*(wh|hz|ma|v|a|w|pins?|broches?|pouces?|inch(?:es)?|go|gb)(?![a-z])/g,(m,n,u,offset,t)=>{if(offset&&/[a-z]/.test(t[offset-1])&&!/\d[va]$/.test(t.slice(0,offset)))return m;if(u==='ma'){set('A',+n/1000);return ' '}set(({v:'V',a:'A',w:'W',wh:'Wh',hz:'hz',go:'capacity',gb:'capacity'})[u]||(/^(pin|broch)/.test(u)?'pins':'screen'),+n);return ' '})
  .replace(/\b(\d{1,2}(?:\.\d+)?)\s*["″′]{1,2}/g,(_,v)=>{set('screen',+v);return ' '});
- for(const [k,r,v] of [['plug',/\b(?:usb[\s-]*c|type[\s-]*c)\b/g,'USB-C'],['signal',/\b(?:edp|lvds)\b/g],['layout',/\b(?:azerty|qwerty|qwertz)\b/g],['memory',/\bddr[345]\b/g],['resolution',/\b(?:full[\s-]*hd|fhd)\b/g,'1920×1080'],['light',/\b(?:non |sans )?(?:retro[\s-]*eclairee?|retro[\s-]*eclairage|backlit)\b/g],['touch',/\b(?:non[ -]|sans |no )?(?:tactile|touch)\b/g]]){
+ for(const [k,r,v] of [['plug',/\b(?:usb[\s-]*c|type[\s-]*c)\b/g,'USB-C'],['signal',/\b(?:edp|lvds)\b/g],['layout',/\b(?:azerty|qwerty|qwertz)\b/g],['memory',/\bddr[345]\b/g],['resolution',/\b(?:full[\s-]*hd|fhd)\b/g,'1920×1080'],['resolution',/\bhd\+(?!\w)/g,'HD+'],['resolution',/\bhd\b/g,'HD'],['light',/\b(?:non[ -]|sans |no )?(?:retro[\s-]*eclairee?|retro[\s-]*eclairage|backlit)\b/g],['touch',/\b(?:non[ -]|sans |no )?(?:tactile|touch)\b/g]]){
  rest=rest.replace(r,m=>{set(k,v||(['light','touch'].includes(k)?(/^(non[ -]|sans |no )/.test(m)?'Non':'Oui'):m.toUpperCase()));return ' '})
  }
  if(f.plug&&f.plug!=='USB-C')rest=rest.replace(/\b(sans pin|no pin|pin|avec pin)\b/g,m=>{set('center',/^(sans|no)/.test(m)?'Non':'Oui');return ' '})
+ if(kind==='Dalle'&&f.pins&&!f.screen)rest=rest.replace(/(?:^|\s)(\d{1,2}(?:\.\d+)?)(?=\s|$)/g,(v,n)=>{if(+n<7||+n>19)return v;set('screen',+n);return ' '})
  if(!kind){if(f.A&&f.V||f.plug)kind='Chargeur';else if(f.screen||f.pins||f.signal)kind='Dalle';else if(f.layout)kind='Clavier';else if(f.Wh)kind='Batterie'}
  if(f.range&&f.V!=null)issues.push('Vérifier les profils de tension')
  if(f.range&&f.A&&f.W&&f.W>Number(f.range.split('–')[1].split(' ')[0])*f.A*1.035)issues.push('Puissance supérieure au maximum indiqué')
