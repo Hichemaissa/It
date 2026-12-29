@@ -111,9 +111,18 @@ function splitPCs(raw){
  return [...unique.values()]
 }
 
-let checkedPCs=[];
+function pcSuggestions(rows){
+ const seen=new Set();
+ return rows.filter(p=>{
+  const model=pcKey(p.model||''),key=pcKey(p.label||'');
+  if(!p.brand||!key||seen.has(key)||!/[0-9]/.test(model))return false;
+  if(!p.series?.trim()&&(!/[a-z]/i.test(model)||model.length<3))return false;
+  seen.add(key);return true
+ })
+}
+let rawPCRefs=[],checkedPCs=[];
 const refKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
-const knownRef=s=>checkedPCs.find(p=>refKey(p.label)===refKey(s));
+const knownRef=s=>rawPCRefs.find(p=>refKey(p.label)===refKey(s));
 const typeByName={'Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
 const pcKind=()=>typeByName[$('category').selectedOptions[0]?.textContent];
 function refOptions(){
@@ -131,8 +140,8 @@ async function getPCs(){
   if(error)throw error;
   rows.push(...data);if(data.length<250)break
  }
- checkedPCs=rows
- }catch{checkedPCs=[]}
+ rawPCRefs=rows;checkedPCs=pcSuggestions(rows)
+ }catch{rawPCRefs=[];checkedPCs=[]}
  refOptions();
  renderNeed();
 }
@@ -479,7 +488,10 @@ function fitNeed(){
  menuNeed.classList.toggle('up',up);
  menuNeed.style.maxHeight=Math.max(48,Math.min(275,up?above:below))+'px'
 }
+let screenTimer,screenVersion=0;
 function renderNeed(){
+ const version=++screenVersion;
+ clearTimeout(screenTimer);
  const input=finder,card=$('needCard'),raw=input.value.trim();
  const prefix=raw.match(/^(dalles?|écran|ecran|lcd|دال|شاشة|claviers?|coques?|carcasses?)(?:[\s:,-]+|$)/i);
  if(prefix)$('needPart').value=/^clav/i.test(prefix[1])?'Clavier':/^(coq|carc)/i.test(prefix[1])?'Carcasse':'Dalle';
@@ -487,15 +499,46 @@ function renderNeed(){
  const key=pcKey(query),part=$('needPart').value;
  hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';
  if(!key&&document.activeElement!==finder)return;
- const catalog=part==='Dalle'?checkedPCs:checkedPCs.filter(p=>refKey(p.brand)!=='apple');
+ if(part==='Dalle'){
+  const screenQuery=query.replace(/^apple\s+/i,'');
+  if(pcKey(screenQuery).length<2){card.append(node('p','Saisissez au moins deux caractères.'));return}
+  const box=node('div','Recherche de compatibilité…');card.append(box);
+  screenTimer=setTimeout(async()=>{
+   try{
+    const {data,error}=await db.rpc('search_lcd_compatibility',{term:screenQuery});
+    if(version!==screenVersion)return;
+    if(error)throw error;
+    const models=new Map(),q=pcKey(screenQuery);
+    const results=(data||[]).map(r=>({...r,compatible_pcs:r.compatible_pcs||[]}));
+    for(const r of results)for(const name of r.compatible_pcs){
+     if(pcKey(name).includes(q))models.set(pcKey(name),name);
+    }
+    const selected=models.get(q);
+    const matches=selected?results.filter(r=>r.compatible_pcs.some(m=>pcKey(m)===q)):results;
+    box.replaceChildren();
+    if(!matches.length){box.append(node('p','Aucune dalle enregistrée pour cette recherche.'));return}
+    if(selected){
+     needChoice=checkedPCs.find(p=>pcKey(p.label.replace(/^apple\s+/i,''))===q)?.label||selected;
+     $('needActions').hidden=false;
+    }else if(models.size&&document.activeElement===finder&&cursorNeed<0){
+     for(const name of models.values())option(name,'PC');
+     menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
+    }
+    box.append(node('h4','Dalle · Compatibilité du catalogue · stock non garanti'));
+    for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',!r.compatible_pcs.length?'Compatibilité non renseignée':r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(pcKey(model)===q)chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}
+   }catch{if(version===screenVersion)box.textContent='Recherche indisponible.'}
+  },180);
+  return
+ }
+ const catalog=checkedPCs.filter(p=>refKey(p.brand)!=='apple');
  const words=refKey(query).split(' ').map(pcKey);
  const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
- const full=rows.filter(p=>refKey(p.label)===refKey(input.value));
+ const full=rows.filter(p=>refKey(p.label)===refKey(query));
  const exact=full.length?full:rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
  if(exact.length===1){
   const p=exact[0];needChoice=p.label;
-  card.append(node('h3',(part==='Dalle'?'Dalle':part)+' · '+p.label),node('div','Marque · '+p.brand),node('div','Référence · '+p.model));
-  if(part==='Clavier'||part==='Dalle'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc(part==='Dalle'?'search_lcd_compatibility':'search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Compatibilité du catalogue · stock non garanti'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs.some(v=>pcKey(v)===pcKey(p.label)||pcKey(v)===pcKey(p.brand+' '+p.model)));if(!matches.length)box.append(node('p',part==='Dalle'?'Aucune dalle enregistrée pour ce modèle.':'Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else{
+  card.append(node('h3',part+' · '+p.label),node('div','Marque · '+p.brand),node('div','Référence · '+p.model));
+  if(part==='Clavier'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc('search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Compatibilité du catalogue · stock non garanti'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs?.some(v=>refKey(v)===refKey(p.label)));if(!matches.length)box.append(node('p','Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else{
   const host=({dell:'dell.com',hp:'hp.com',lenovo:'lenovo.com',acer:'acer.com'})[refKey(p.brand)];
   if(host){
    const link=node('a','Rechercher la fiche technique du constructeur ↗');
@@ -506,16 +549,6 @@ function renderNeed(){
   $('needActions').hidden=false;return
  }
 
- if(part==='Dalle'&&key.length>=3){
-  const box=node('div','Recherche dans le catalogue Dalle…');card.append(box);
-  db.rpc('search_lcd_compatibility',{term:query}).then(({data,error})=>{
-   if(!box.isConnected)return;
-   box.replaceChildren(node('h4','Résultats du catalogue Dalle · stock non garanti'));
-   if(error){box.append(node('p','Recherche indisponible.'));return}
-   if(!data?.length){box.append(node('p','Aucune référence enregistrée.'));return}
-   for(const r of data){const tile=node('article','');tile.className='compatTile';tile.append(node('strong',r.reference),node('div',r.part_name||''),node('small',r.compatible_pcs?.length?r.compatible_pcs.join(' · '):'Compatibilité PC non renseignée'));box.append(tile)}
-  }).catch(()=>{if(box.isConnected)box.textContent='Recherche indisponible.'});
- }
  if(document.activeElement!==finder)return;
  function option(title,hint){
   const item=node('div','');item.id='needOpt'+menuNeed.children.length;
@@ -525,11 +558,7 @@ function renderNeed(){
   menuNeed.append(item)
  }
  if(!rows.length)menuNeed.append(node('p',catalog.length?'Aucune référence trouvée. Vérifiez la saisie.':'Catalogue indisponible.'));
- const families=new Set(rows.filter(p=>p.series).map(p=>p.brand+' '+p.series));
- if(key&&rows.length>1)for(const family of families){
-  if(pcKey(family)!==key&&pcKey(family).includes(key))option(family,'Série')
- }
- for(const p of rows)option(p.label,part);
+ for(const p of rows)option(p.label,'PC');
  menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
 }
 finder.oninput=()=>{$('needStatus').textContent='';renderNeed()};
