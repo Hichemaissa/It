@@ -30,7 +30,7 @@ body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:
 <div id="stats"></div><section id="quickNeeds"><div class="row"><h2>Mes besoins</h2><button type="button" id="quickHits">Correspondances</button></div><p>Recherchez une pièce et consultez les offres des autres vendeurs.</p><div id="needShortcuts"></div></section>
 <section class="row"><h2>Mes pièces</h2><input type="search" id="search" placeholder="Rechercher une pièce" aria-label="Rechercher"><select style="width:auto" id="filter" aria-label="Visibilité"><option>Tous</option><option>En ligne</option><option>Brouillons</option><option>En rupture</option></select><button id="add" class="primary">＋ Ajouter une pièce</button></section><div id="mine"></div></div><div class="watchGrid"><section id="needsPanel" hidden tabindex="-1"><button id="backNeeds">← Tableau de bord</button><h2>Mes besoins</h2><p>Choisissez une pièce, puis recherchez un PC ou une référence de chargeur. Ajoutez votre besoin pour recevoir les alertes.</p><button id="matches">Voir les pièces disponibles</button>
 <form id="needForm"><label>Type de pièce<select id="needPart"><option>Clavier</option><option>Carcasse</option><option value="Dalle">Dalle</option><option>Batterie</option><option>Chargeur</option></select></label>
-<label for="needText">Marque ou référence</label>
+<label for="needText">Modèle du PC ou référence de la pièce</label>
 <div id="needFinder"><input id="needText" type="search" placeholder="Ex. Dalle, Dell ou Latitude 5400" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
 <div id="needCard" aria-live="polite"></div>
 <div id="needStock" aria-live="polite"></div><div id="needActions" hidden><button class="primary" id="needAdd" type="submit">＋ Ajouter</button></div><details id="pcEditor"><summary>＋ Ajouter une marque ou une référence PC · Gérer les favoris</summary><div class="pcFields">
@@ -57,14 +57,16 @@ body{background:#f4f6f9;color:#182b42}main{width:min(1120px,94%);padding-bottom:
 <small id="pcHelp">Recherchez le modèle exact, puis sélectionnez-le. Répétez pour chaque PC. Vérifiez la compatibilité sur la pièce.</small>
 <input id="refSearch" type="search" autocomplete="off" placeholder="Marque, série ou référence (ex. 5400)" aria-describedby="pcHelp">
 <select id="chooseRef" aria-label="Sélectionner un PC compatible"></select>
-<div style="margin:12px 0"><label for="supplierRef">Référence clavier</label><input id="supplierRef" type="search" placeholder="Ex. E096" autocomplete="off"><button id="supplierLookup" type="button">Rechercher compatibilité</button><div id="supplierMatches" aria-live="polite"></div></div><textarea hidden id="pcRefs" name="compatible_pcs"></textarea>
+<div id="fitPicker" hidden><label id="fitLabel" for="supplierRef">Compatibilité PC</label>
+<div class="fit-search"><input id="supplierRef" type="search" autocomplete="off" maxlength="150" placeholder="Modèle PC ou référence"><button type="button" id="supplierLookup">Rechercher</button></div>
+<div id="supplierMatches" aria-live="polite"></div></div><textarea hidden id="pcRefs" name="compatible_pcs"></textarea>
 <div id="displayResult" aria-live="polite"></div><div id="refNotice" role="status"></div><div id="pcPreview" aria-live="polite"></div></div><label>Description et contact public<textarea name="description" rows="3" maxlength="3000"></textarea></label>
 <label>Photo de la pièce<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
 <label>Ou lien de la photo<input type="url" id="url" placeholder="https://…"></label>
 <img id="preview" hidden alt="Aperçu"><button type="button" id="clear">Retirer la photo</button>
 <label>Visibilité<select name="published"><option value="true">En ligne</option><option value="false">Brouillon privé</option></select></label>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button id="save" class="primary">Enregistrer</button></div></form></dialog>
-<script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<link rel="stylesheet" href="./pc-compatibility.css"><script src="./pc-compatibility.js"></script><script src="./pc-displays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
 const portal=new URLSearchParams(location.search).get('espace');
 const sessionKey='onpeace-vendeur-'+portal;
@@ -175,6 +177,7 @@ const knownRef=s=>rawPCRefs.find(p=>refKey(p.label)===refKey(s));
 const typeByName={'Chargeurs PC portable':'Chargeur','Claviers intégrés':'Clavier','Batteries PC portable':'Batterie','Coques et charnières':'Carcasse','Dalles LCD et LED':'Dalle'};
 const pcKind=()=>typeByName[$('category').selectedOptions[0]?.textContent];
 function showCharger(){
+ syncFitPicker();
  const box=$('chargerFields');
  box.hidden=box.disabled=pcKind()!=='Chargeur';
  box.style.display=box.hidden?'none':'block'
@@ -226,7 +229,7 @@ $('chooseRef').onchange=()=>{
  if(!refs.some(r=>refKey(r)===refKey(p.label)))refs.push(p.label);
  $('pcRefs').value=refs.join('\n');const title=$('pcRefs').form.elements.namedItem('name');if(pcKind()&&(!title.value.trim()||title.value===title.dataset.auto)){title.value=pcKind()+' '+refs[0];title.dataset.auto=title.value}$('refSearch').value='';refOptions();previewPCs()
 };
-$('pcRefs').form.addEventListener('reset',()=>{$('pcPreview').replaceChildren();$('refSearch').value='';refOptions()});
+$('pcRefs').form.addEventListener('reset',()=>{$('pcPreview').replaceChildren();$('refSearch').value='';queueMicrotask(refOptions)});
 function validRefs(f,published){
  const bad=f.compatible_pcs.filter(x=>!knownRef(x)&&!current?.compatible_pcs?.includes(x));
  let error='';
@@ -640,66 +643,49 @@ function findCharger(term,rows,exact,card,option){
  }
  more.onclick=page;page()
 }
-let screenTimer,screenVersion=0;
-function renderNeed(){
- const version=++screenVersion;
- clearTimeout(screenTimer);
- const input=finder,card=$('needCard'),raw=input.value.trim();
- const prefix=raw.match(/^(chargeurs?|شارجر|dalles?|écran|ecran|lcd|دال|شاشة|claviers?|coques?|carcasses?)(?:[\s:,-]+|$)/i);
- if(prefix)$('needPart').value=/^(charg|شارجر)/i.test(prefix[1])?'Chargeur':/^clav/i.test(prefix[1])?'Clavier':/^(coq|carc)/i.test(prefix[1])?'Carcasse':'Dalle';
- const query=raw.slice(prefix?.[0].length||0).trim().replace(/^ديل(?=\s|$)/i,'Dell');
- const key=pcKey(query),part=$('needPart').value;
- finder.placeholder=part==='Chargeur'?'Référence chargeur, marque ou modèle PC…':'Rechercher une marque ou un modèle…';
+function renderNeed(forceReference=false){
+ const card=$('needCard'),select=$('needPart'),parsed=PCFit.parse(finder.value);
+ if(parsed.kind)select.value=parsed.kind;
+ const query=parsed.term,part=select.value,key=PCFit.key(query);
+ finder.placeholder=part==='Chargeur'?'Référence chargeur, marque ou modèle PC…':'Modèle PC ou référence de la pièce…';
  hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';$('needStock').replaceChildren();
- if(!key&&document.activeElement!==finder)return;
- const catalog=checkedPCs;
- const words=refKey(query).split(' ').map(pcKey);
- const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
- const full=rows.filter(p=>refKey(p.label)===refKey(query));
- const exact=full.length?full:rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
+ const catalog=checkedPCs,canSearch=PCFit.kinds.includes(part);
+ if(!key&&!canSearch)return;
+ const rows=key?catalog.filter(p=>PCFit.includesWords(p.label,query)||PCFit.sameModel(p.label,query)):[];
+ const full=rows.filter(p=>PCFit.key(p.label)===key);
+ const exact=full.length?full:rows.filter(p=>PCFit.sameModel(p.label,query)||PCFit.key(p.model)===key);
+ const pc=exact.length===1?exact[0]:null;
  if(part==='Chargeur'){findCharger(query,rows,exact,card,option);return}
- if(part==='Dalle'){
-  const screenQuery=query.replace(/^apple\s+/i,'');
-  const exactPC=exact.length===1?exact[0]:null;
-  if(exactPC){
-   needChoice=exactPC.label;
-   card.append(node('h3','Dalle · '+needChoice));
-   $('needActions').hidden=false;presentStock();
-  }else if(document.activeElement===finder&&key&&rows.length){
-   for(const p of rows)option(p.label,'PC');
-   menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()
-  }
-  const term=exactPC?exactPC.label.replace(/^apple\s+/i,''):screenQuery;
-  if(pcKey(term).length<2)return;
-  const box=node('div','Recherche de compatibilité…');card.append(box);
-  screenTimer=setTimeout(async()=>{
-   try{
-    const {data,error}=await db.rpc('search_lcd_compatibility',{term});
-    if(version!==screenVersion)return;
-    if(error)throw error;
-    const q=pcKey(term);
-    const results=(data||[]).map(r=>({...r,compatible_pcs:r.compatible_pcs||[]}));
-    const matches=exactPC?results.filter(r=>r.compatible_pcs.some(m=>pcKey(m.replace(/^apple\s+/i,''))===q)):results;
-    box.replaceChildren();
-    if(!matches.length){box.append(node('p','Aucune compatibilité de dalle renseignée pour cette recherche.'));return}
-    box.append(node('h4','Dalle · Compatibilité du catalogue · stock non garanti'));
-    for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',!r.compatible_pcs.length?'Compatibilité non renseignée':r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(pcKey(model)===q)chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}
-   }catch{if(version===screenVersion)box.textContent='Recherche indisponible.'}
-  },180);
-  return
+ function choose(p){
+  if(!p||needChoice)return;
+  needChoice=p.label;
+  $('needActions').hidden=false;presentStock();
  }
- if(exact.length===1){
-  const p=exact[0];needChoice=p.label;
-  card.append(node('h3',part+' · '+p.label),node('div','Marque · '+p.brand),node('div','Référence · '+p.model));
-  if(part==='Clavier'){const box=node('div','Recherche de compatibilité…');card.append(box);db.rpc('search_supplier_compatibility',{term:p.label}).then(({data,error})=>{if(!box.isConnected)return;box.replaceChildren(node('h4','Compatibilité du catalogue · stock non garanti'));if(error){box.append(node('p','Recherche indisponible.'));return}const matches=(data||[]).filter(r=>r.compatible_pcs?.some(v=>refKey(v)===refKey(p.label)));if(!matches.length)box.append(node('p','Aucune compatibilité enregistrée.'));for(const r of matches){const tile=node('article','');tile.className='compatTile';const head=node('div','');head.className='compatHead';head.append(node('strong',r.reference),node('small',r.compatible_pcs.length+(r.compatible_pcs.length===1?' modèle':' modèles')));tile.append(head,node('div',r.part_name));const list=node('div','');list.className='compatModels';for(const model of r.compatible_pcs){const chip=node('span',model);if(refKey(model)===refKey(p.label))chip.className='compatSelected';list.append(chip)}tile.append(list);box.append(tile)}}).catch(()=>{box.textContent='Recherche indisponible.'});}else{
-  const host=({dell:'dell.com',hp:'hp.com',lenovo:'lenovo.com',acer:'acer.com'})[refKey(p.brand)];
+ if(canSearch){
+  const box=node('div','');card.append(box);
+  const pick=(value,ref=false)=>{finder.value=value;renderNeed(ref)};
+  const showPC=label=>{
+   const p=knownRef(label);
+   if(!p||needChoice)return;
+   hideNeed();choose(p);
+   if(part==='Dalle'&&window.pcDisplay)card.append(window.pcDisplay.card(p.label))
+  };
+  if(full.length===1&&forceReference!==true)showPC(pc.label);
+  PCFit.render(box,db,{
+   kind:part,term:query,workspace:true,reference:forceReference===true,model:pc?.label,
+   onModel:pick,onRef:r=>pick(r.reference,true),onExact:showPC,onResolved:hideNeed
+  });
+  if(pc||!rows.length||forceReference===true)return
+ }else if(pc){
+  choose(pc);
+  card.append(node('h3',part+' · '+pc.label),node('div','Marque · '+pc.brand),node('div','Référence · '+pc.model));
+  const host=({dell:'dell.com',hp:'hp.com',lenovo:'lenovo.com',acer:'acer.com'})[refKey(pc.brand)];
   if(host){
    const link=node('a','Rechercher la fiche technique du constructeur ↗');
-   link.href='https://www.google.com/search?q='+encodeURIComponent('site:'+host+' "'+p.label+'" specifications');
+   link.href='https://www.google.com/search?q='+encodeURIComponent('site:'+host+' "'+pc.label+'" specifications');
    link.target='_blank';link.rel='noopener noreferrer';card.append(link)
   }
-  }
-  $('needActions').hidden=false;presentStock();return
+  return
  }
 
  if(document.activeElement!==finder)return;
@@ -716,7 +702,7 @@ function renderNeed(){
 }
 finder.oninput=()=>{$('needStatus').textContent='';renderNeed()};
 $('needPart').onchange=()=>{
- finder.value=finder.value.trim().replace(/^(chargeurs?|شارجر|dalles?|écran|ecran|lcd|دال|شاشة|claviers?|coques?|carcasses?)(?:[\s:,-]+|$)/i,'');
+ finder.value=PCFit.parse(finder.value).term;
  finder.focus({preventScroll:true});finder.oninput()
 };
 finder.onfocus=renderNeed;
@@ -829,6 +815,6 @@ async function restoreLogin(){
   $('status').textContent='Session indisponible. Reconnectez-vous ou actualisez la page.'
  }finally{button.disabled=false}
 }
-$('supplierLookup').onclick=async()=>{const box=$('supplierMatches'),term=$('supplierRef').value.trim();box.textContent='';if(term.length<2||!db){box.textContent='Saisissez une référence.';return}box.textContent='Recherche…';try{const {data,error}=await db.rpc('search_supplier_compatibility',{term});if(error)throw error;box.replaceChildren();const matches=data.filter(p=>p.reference.toLowerCase().includes(term.toLowerCase()));if(!matches.length){box.textContent='Aucune référence clavier.';return}for(const p of matches){const b=node('button',p.part_name+' · '+p.compatible_pcs.length+' PC');b.type='button';b.onclick=()=>{if(pcKind()!=='Clavier'){box.textContent='Sélectionnez la catégorie Claviers intégrés.';return}const missing=p.compatible_pcs.filter(r=>!knownRef(r));if(missing.length){box.textContent='Catalogue non chargé. Actualisez la page.';return}const title=$('editor').elements.namedItem('name');title.value=p.part_name;title.dataset.auto='';$('pcRefs').value=p.compatible_pcs.join('\n');$('refSearch').value='';previewPCs();refOptions();box.textContent='Compatibilité sélectionnée.'};box.append(b)}}catch{box.textContent='Recherche indisponible.'}};$('supplierRef').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('supplierLookup').click()}});$('editor').addEventListener('reset',()=>{$('supplierMatches').replaceChildren()});
+const syncFitPicker=PCFit.bindPicker({db:()=>db,getKind:pcKind,known:knownRef,refresh:refOptions,preview:previewPCs});
 restoreLogin();
 </script></html>
