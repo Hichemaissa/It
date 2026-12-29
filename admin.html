@@ -36,7 +36,7 @@
 <h2>Mes besoins</h2>
 <p>Choisissez la pièce, puis recherchez le PC. Vérifiez la compatibilité avant achat.</p>
 <form id="adminNeedForm">
-<label>Type de pièce<select id="partKind"><option>Clavier</option><option>Carcasse</option><option value="Dalle">Dalle</option><option>Batterie</option></select></label>
+<label>Type de pièce<select id="partKind"><option>Clavier</option><option>Carcasse</option><option value="Dalle">Dalle</option><option>Batterie</option><option>Chargeur</option></select></label>
 <label for="adminNeedInput">Marque ou référence</label>
 <div id="needFinder"><input id="adminNeedInput" type="search" placeholder="Rechercher une marque ou un modèle…" role="combobox" aria-expanded="false" aria-controls="needOptions" aria-autocomplete="list" autocomplete="off" spellcheck="false" required maxlength="150"><div id="needOptions" role="listbox" aria-label="Références proposées" hidden></div></div>
 <div id="needCard" aria-live="polite"></div>
@@ -234,8 +234,9 @@ function validRefs(f,published){
  f.compatible_pcs=f.compatible_pcs.map(x=>knownRef(x).label);return true
 }
 function checkNeed(q){
+ if(q.startsWith('Chargeur ')&&chargerNeeds?.some(r=>r.reference===q.slice(9)))return q;
  const name=q.trim().replace(/\s+/g,' ').replace(/^(?:calavier|clavieer|clavvier|clavire|clavie|claviers?|keyboard)\b/i,'Clavier').replace(/^(?:batteries?|battery)\b/i,'Batterie').replace(/^(?:coques?|carcasses?|châssis|chassis)\b/i,'Carcasse');
- const match=name.match(/^(Clavier|Batterie|Carcasse|Dalle)(?: (.+))?$/);
+ const match=name.match(/^(Clavier|Batterie|Carcasse|Dalle|Chargeur)(?: (.+))?$/);
  if(match&&!match[2])return name;
  const query=match?match[2]:name;
  if(knownRef(query))return [match?.[1],knownRef(query).label].filter(Boolean).join(' ');
@@ -394,11 +395,63 @@ function fitNeed(){
  menuNeed.classList.toggle('up',up);
  menuNeed.style.maxHeight=Math.max(48,Math.min(275,up?above:below))+'px'
 }
+let chargerNeeds=null,loadingChargers=false;
+function findCharger(term,rows,exact,card,option){
+ if(!chargerNeeds){
+  card.append(node('p','Chargement des chargeurs…'));
+  if(!loadingChargers){
+   loadingChargers=true;
+   db.from('charger_catalog').select('*').order('brand').order('reference').then(({data,error})=>{
+    loadingChargers=false;
+    if(error){if($('partKind').value==='Chargeur')card.textContent='Catalogue indisponible. Réessayez.';return}
+    chargerNeeds=data;
+    if($('partKind').value==='Chargeur')renderNeed()
+   })
+  }
+  return
+ }
+ const clean=s=>pcKey(String(s||'').replace(/×/g,'*'));
+ const key=clean(term);
+ if(!key){card.append(node('p','Saisissez une référence, une marque ou un modèle.'));return}
+ const ref=chargerNeeds.find(r=>clean(r.reference)===key);
+ const pc=!ref&&exact.length===1?exact[0]:null;
+ const words=term.trim().split(/\s+/).map(clean);
+ const matches=ref?[ref]:chargerNeeds.filter(r=>pc?r.compatible_pcs.some(m=>clean(m)===clean(pc.label)):words.every(w=>[r.reference,r.brand,r.specs,...r.compatible_pcs].some(x=>clean(x).includes(w))));
+ if(ref||pc){
+  needChoice=ref?ref.reference:pc.label;
+  $('needActions').hidden=false;
+  card.append(node('h3','Chargeur · '+needChoice))
+ }else if(document.activeElement===finder){
+  for(const r of matches)option(r.reference,r.brand+' · '+r.specs);
+  for(const p of rows)option(p.label,'PC');
+  if(menuNeed.children.length){menuNeed.hidden=false;menuNeed.scrollTop=0;finder.setAttribute('aria-expanded','true');fitNeed()}
+ }
+ if(!matches.length){card.append(node('p','Aucun chargeur renseigné pour cette recherche.'));return}
+ card.append(node('h4',matches.length+' référence'+(matches.length===1?'':'s')+' · Disponibilité à vérifier'));
+ let start=0;
+ const more=node('button','Voir la suite');more.type='button';
+ function page(){
+  more.remove();
+  for(const r of matches.slice(start,start+12)){
+   const tile=node('article','');tile.className='compatTile';
+   tile.append(node('strong',r.reference+' · '+r.brand),node('div',r.specs),node('div',r.compatible_pcs.join(', ')||'Modèle non précisé'));
+   if(r.charger_type)tile.append(node('small',r.charger_type));
+   if(r.needs_review)tile.append(node('p','Caractéristiques à vérifier'));
+   if(!ref){const pick=node('button','Choisir '+r.reference);pick.type='button';pick.onclick=()=>{finder.value=r.reference;renderNeed()};tile.append(pick)}
+   card.append(tile)
+  }
+  start+=12;if(start<matches.length)card.append(more)
+ }
+ more.onclick=page;page()
+}
 let screenTimer,screenVersion=0;
 function renderNeed(){
  const version=++screenVersion;
  clearTimeout(screenTimer);
- const input=finder,card=$('needCard'),key=pcKey(input.value.trim()),part=$('partKind').value;
+ const input=finder,card=$('needCard');
+ if(/^(chargeurs?|شارجر)\s+/i.test(input.value)){$('partKind').value='Chargeur';input.value=input.value.replace(/^(chargeurs?|شارجر)\s+/i,'')}
+ const key=pcKey(input.value.trim()),part=$('partKind').value;
+ finder.placeholder=part==='Chargeur'?'Référence chargeur, marque ou modèle PC…':'Rechercher une marque ou un modèle…';
  hideNeed();menuNeed.replaceChildren();card.replaceChildren();$('needActions').hidden=true;needChoice='';
  if(!key)return;
  const catalog=checkedPCs;
@@ -406,6 +459,7 @@ function renderNeed(){
  const rows=catalog.filter(p=>pcKey(p.label).includes(key)||words.every(w=>pcKey(p.label).includes(w)));
  const full=rows.filter(p=>refKey(p.label)===refKey(input.value));
  const exact=full.length?full:rows.filter(p=>[p.label,p.model,p.series+' '+p.model].some(v=>pcKey(v)===key));
+ if(part==='Chargeur'){findCharger(input.value.trim(),rows,exact,card,option);return}
  if(part==='Dalle'){
   const query=input.value.trim().replace(/^apple\s+/i,'');
   const exactPC=exact.length===1?exact[0]:null;
@@ -559,11 +613,11 @@ function findNeeds(needs,parts,cats,owner){
   const refs=(p.compatible_pcs||[]).map(keyPart);
   for(const [n,words] of terms){
    if(!words.length)continue;
-   const structured=n.query.match(/^(Clavier|Carcasse|Batterie|Dalle) (.+)$/);
+   const structured=n.query.match(/^(Clavier|Carcasse|Batterie|Dalle|Chargeur) (.+)$/);
    if(structured){
     if(typeByName[cats.get(p.category_id)?.name]!==structured[1])continue;
     const target=refKey(structured[2]);
-    if(!(p.compatible_pcs||[]).some(label=>{
+    if(!(structured[1]==='Chargeur'&&refKey(p.charger_reference)===target)&&!(p.compatible_pcs||[]).some(label=>{
      const pc=knownRef(label);
      return refKey(label)===target||!!pc&&[pc.brand,pc.brand+' '+pc.series].some(v=>refKey(v)===target)
     }))continue
